@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tầng Domain: entity + enum thuần, KHÔNG tham chiếu package ngoài (policy.md Mục 2) -->
+  <PropertyGroup>
+    <RootNamespace>EPU.Research.Domain</RootNamespace>
+    <AssemblyName>EPU.Research.Domain</AssemblyName>
+  </PropertyGroup>
+
+</Project>

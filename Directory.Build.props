@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Cấu hình dùng chung toàn solution (policy.md Mục 11):
+    - .NET 8 LTS, C# 12, Nullable enable, ImplicitUsings enable
+    - Thụt lề 4 spaces, một file một class chính
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tầng Business Logic (BLL): quy tắc nghiệp vụ, validation, thuật toán MCDA.
+    Chỉ expose Service qua interface; KHÔNG chứa câu lệnh SQL (kiến trúc 3 tầng — Mục 2.4 SRS).
+  -->
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EPU.Research.Domain\EPU.Research.Domain.csproj" />
+    <ProjectReference Include="..\EPU.Research.Infrastructure\EPU.Research.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

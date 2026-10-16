@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tầng Data (DAL): ADO.NET thuần với Microsoft.Data.SqlClient.
+    Toàn bộ truy vấn dùng Parameterized Query chống SQL Injection (Mục 4.2 SRS, Câu 45).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EPU.Research.Domain\EPU.Research.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
