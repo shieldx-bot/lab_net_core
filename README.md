@@ -44,7 +44,7 @@ Hệ thống bao gồm các phân hệ chính:
 
 ### 1.3. Đối tượng người đọc
 
-- Giảng viên giảng dạy môn lập trình JAVA lớp D19CNPM1 - 2026
+- Giảng viên giảng dạy môn lập trình .NET lớp D19CNPM1 - 2026
 
 ### 1.4. Thuật ngữ viết tắt
 
@@ -96,7 +96,7 @@ Hệ thống được thiết kế theo kiến trúc ba lớp (three-tier archit
 
 - Tầng trình bày (Presentation Layer): Giao diện ứng dụng desktop responsive.
 - Tầng logic nghiệp vụ (Business Logic Layer): Xử lý nghiệp vụ, thuật toán đánh giá, API services.
-- Tầng dữ liệu (Data Layer): Cơ sở dữ liệu quan hệ (PostgreSQL/MySQL).
+- Tầng dữ liệu (Data Layer): Cơ sở dữ liệu quan hệ (MySQL).
 
 ---
 
