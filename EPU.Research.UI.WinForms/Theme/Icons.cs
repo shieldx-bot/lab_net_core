@@ -9,7 +9,7 @@ public enum IconId
     None, Home, Search, Bell, Person, ChevronRight, ChevronDown, ChevronLeft,
     Sync, Download, Plus, Book, Trophy, Quote, Group, Flask, Globe, Bulb,
     Link, Clock, FactCheck, Tune, Chart, MenuOpen, Doc, Bolt, Fire, Shield,
-    Eye, Copy, ArrowRight, Grad, Award, Keyboard, Grid, Star
+    Eye, Copy, ArrowRight, Grad, Award, Keyboard, Grid, Star, Lock, Badge
 }
 
 /// <summary>
@@ -220,6 +220,21 @@ public static class Icons
 
             case IconId.Star:
                 g.FillPolygon(b, P(12, 3, 14.6, 8.8, 21, 9.5, 16.2, 13.8, 17.6, 20.2, 12, 16.9, 6.4, 20.2, 7.8, 13.8, 3, 9.5, 9.4, 8.8));
+                break;
+
+            case IconId.Lock: // ổ khóa
+                g.DrawArc(p, 8f, 3.5f, 8f, 7.5f, 180, 180);
+                g.DrawLines(p, P(5.5, 11, 5.5, 20, 18.5, 20, 18.5, 11, 5.5, 11));
+                g.FillEllipse(b, 10.8f, 13.8f, 2.4f, 2.4f);
+                g.DrawLine(p, 12f, 15.6f, 12f, 17.6f);
+                break;
+
+            case IconId.Badge: // thẻ nhân diện
+                g.DrawLines(p, P(4, 5.5, 20, 5.5, 20, 19.5, 4, 19.5, 4, 5.5));
+                g.DrawLine(p, 4f, 9.5f, 20f, 9.5f);
+                g.DrawArc(p, 7.4f, 11.8f, 4.6f, 4.6f, 0, 360);
+                g.DrawCurve(p, P(6.2, 17.6, 7.6, 15.4, 11.8, 15.2, 13.2, 17.6), 0.4f);
+                g.DrawLine(p, 15.4f, 13f, 18f, 13f); g.DrawLine(p, 15.4f, 16f, 18f, 16f);
                 break;
 
             default: break; // IconId.None

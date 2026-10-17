@@ -2,7 +2,7 @@ namespace EPU.Research.Application.Services;
 
 /// <summary>
 /// Trừu tượng hóa băm mật khẩu — để dễ thay thế và unit test (Dependency Inversion — Câu 37).
-/// Hiện thực chuẩn sản xuất dùng BCrypt cost 12 (Mục 4.2 & 9 SRS, policy.md Mục 9).
+/// Hiện thực chuẩn sản xuất dùng BCrypt cost 12 (Mục 4.2 &amp; 9 SRS, policy.md Mục 9).
 /// </summary>
 public interface IPasswordHasher
 {

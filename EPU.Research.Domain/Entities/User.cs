@@ -19,7 +19,7 @@ public class User
     /// <summary>Email đăng nhập (UNIQUE, NOT NULL).</summary>
     public string Email { get; set; } = string.Empty;
 
-    /// <summary>Mật khẩu đã băm BCrypt cost 12 (Mục 4.2 & 9 SRS) — không bao giờ trả ra ngoài tầng Application.</summary>
+    /// <summary>Mật khẩu đã băm BCrypt cost 12 (Mục 4.2 &amp; 9 SRS) — không bao giờ trả ra ngoài tầng Application.</summary>
     public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>Vai trò RBAC (FR-USER-04).</summary>

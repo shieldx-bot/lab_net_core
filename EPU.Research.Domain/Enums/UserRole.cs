@@ -1,7 +1,7 @@
 namespace EPU.Research.Domain.Enums;
 
 /// <summary>
-/// Vai trò người dùng hệ thống (RBAC — FR-USER-04, Mục 2.3 & Mục 6.1 bảng users SRS).
+/// Vai trò người dùng hệ thống (RBAC — FR-USER-04, Mục 2.3 &amp; Mục 6.1 bảng users SRS).
 /// Giá trị lưu CSDL là chuỗi viết thường: 'admin','manager','lecturer','student'.
 /// </summary>
 public enum UserRole

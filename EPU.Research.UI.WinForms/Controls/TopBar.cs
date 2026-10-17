@@ -97,11 +97,12 @@ public class TopBar : EpuPanel
         Gfx.String(g, "EN", MicroBold, WithAlpha(Color.White, 140), new Rectangle(rx - 64, 14, 28, 22), StringAlignment.Center);
         rx -= 84;
 
-        // Hồ sơ người dùng
+        // Hồ sơ người dùng (từ phiên đăng nhập FR-USER-02; fallback dữ liệu demo)
+        var user = AppSession.CurrentUser;
         var px = rx - 248;
         Icons.Draw(g, IconId.Person, px, 13, 26, WithAlpha(Color.White, 200));
-        Gfx.String(g, DemoHomeData.UserName, SmallBd, Color.White, new Rectangle(px + 34, 10, 200, 18), StringAlignment.Near);
-        Gfx.String(g, DemoHomeData.UserUnit, Micro, OnPrimaryCont, new Rectangle(px + 34, 29, 200, 15), StringAlignment.Near);
+        Gfx.String(g, user?.FullName ?? DemoHomeData.UserName, SmallBd, Color.White, new Rectangle(px + 34, 10, 200, 18), StringAlignment.Near);
+        Gfx.String(g, user?.DepartmentName ?? DemoHomeData.UserUnit, Micro, OnPrimaryCont, new Rectangle(px + 34, 29, 200, 15), StringAlignment.Near);
         Icons.Draw(g, IconId.ChevronDown, rx - 20, 19, 16, WithAlpha(Color.White, 170));
 
         // Đường kẻ phân cách mảnh dưới cùng

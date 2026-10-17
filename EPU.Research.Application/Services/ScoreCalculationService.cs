@@ -29,7 +29,7 @@ public interface IScoreCalculationService
 /// Dịch vụ tính điểm đóng góp nghiên cứu — FR-RANK-02.
 /// </summary>
 /// <remarks>
-/// Workflow tính điểm (tối ưu hiệu năng, mỗi cá nhân < 50 ms — yêu cầu phi chức năng):
+/// Workflow tính điểm (tối ưu hiệu năng, mỗi cá nhân &lt; 50 ms — yêu cầu phi chức năng):
 ///   B1. Nạp cấu hình active + parse + validate (tổng trọng số = 1.0 — FR-RANK-01).
 ///   B2. Nạp BẬT LƯỢT 3 tập dữ liệu (3 câu SELECT — không N+1):
 ///         toàn bộ ấn phẩm đã công bố, toàn bộ authorship, toàn bộ người dùng.
