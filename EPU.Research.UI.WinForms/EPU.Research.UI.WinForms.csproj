@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    EPU.Research.UI.WinForms — Tầng Presentation (WinForms, policy.md Mục 3).
+    Màn hình Trang chủ (Home) tái tạo thiết kế Stitch "EPU Research Reporting Center".
+    - net8.0-windows + UseWindowsForms (ghi đè TargetFramework của Directory.Build.props)
+    - EnableWindowsTargeting: cho phép build cross-OS trên Linux CI
+    - Tham chiếu BLL (Application): sẵn sàng cắm RankingService / PublicationService / ReportService
+      thay cho dữ liệu demo trong Data/HomeData.cs khi có SQL Server thật.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>EPU.Research.UI.WinForms</RootNamespace>
+    <AssemblyName>EPU.Research.UI.WinForms</AssemblyName>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EPU.Research.Application\EPU.Research.Application.csproj" />
+  </ItemGroup>
+
+</Project>
