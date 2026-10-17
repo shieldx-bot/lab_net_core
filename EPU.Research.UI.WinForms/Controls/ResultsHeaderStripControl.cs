@@ -101,10 +101,12 @@ public class ResultsHeaderStripControl : UserControl
     public event EventHandler? ResetFiltersRequested;
     public event EventHandler<string>? ChipDismissed;
     public event EventHandler<int>? TabChanged;
+    public event EventHandler? FilterToggleRequested;
 
     private readonly Panel _pnlTop = new();
     private readonly Panel _pnlRibbon = new();
 
+    private readonly FlatButton _btnToggleFilter = new();
     private readonly Label _lblDbTab = new();
     private readonly Label _lblDbCount = new();
     private readonly Label _lblExternalTab = new();
@@ -207,16 +209,27 @@ public class ResultsHeaderStripControl : UserControl
             e.Graphics.DrawLine(pen, 0, _pnlRibbon.Height - 1, _pnlRibbon.Width, _pnlRibbon.Height - 1);
         };
 
+        _btnToggleFilter.Text = "Ẩn bộ lọc";
+        _btnToggleFilter.Icon = IconId.Tune;
+        _btnToggleFilter.Size = new Size(100, 28);
+        _btnToggleFilter.Fill = SurfaceLow;
+        _btnToggleFilter.TextColor = Primary;
+        _btnToggleFilter.BorderColor = Border;
+        _btnToggleFilter.Radius = 6;
+        _btnToggleFilter.TextFont = SmallBd;
+        _btnToggleFilter.Location = new Point(16, 9);
+        _btnToggleFilter.Clicked += (s, e) => FilterToggleRequested?.Invoke(this, EventArgs.Empty);
+
         _lblChipsTitle.Text = "Đang lọc:";
         _lblChipsTitle.Font = SmallBd;
         _lblChipsTitle.ForeColor = TextMuted;
         _lblChipsTitle.AutoSize = true;
-        _lblChipsTitle.Location = new Point(16, 14);
+        _lblChipsTitle.Location = new Point(126, 14);
 
         _pnlChips.FlowDirection = FlowDirection.LeftToRight;
         _pnlChips.WrapContents = false;
         _pnlChips.AutoSize = true;
-        _pnlChips.Location = new Point(80, 8);
+        _pnlChips.Location = new Point(190, 8);
         _pnlChips.Height = 32;
         _pnlChips.BackColor = Color.Transparent;
 
@@ -264,6 +277,7 @@ public class ResultsHeaderStripControl : UserControl
             SortChanged?.Invoke(this, sort);
         };
 
+        _pnlRibbon.Controls.Add(_btnToggleFilter);
         _pnlRibbon.Controls.Add(_lblChipsTitle);
         _pnlRibbon.Controls.Add(_pnlChips);
         _pnlRibbon.Controls.Add(lblSort);
@@ -328,5 +342,24 @@ public class ResultsHeaderStripControl : UserControl
             _lblChipsTitle.Visible = false;
             _pnlChips.Visible = false;
         }
+    }
+
+    public void SetFilterVisibilityState(bool isFilterVisible)
+    {
+        if (isFilterVisible)
+        {
+            _btnToggleFilter.Text = "Ẩn bộ lọc";
+            _btnToggleFilter.Icon = IconId.Tune;
+            _btnToggleFilter.Fill = SurfaceLow;
+            _btnToggleFilter.TextColor = Primary;
+        }
+        else
+        {
+            _btnToggleFilter.Text = "Hiện bộ lọc";
+            _btnToggleFilter.Icon = IconId.Tune;
+            _btnToggleFilter.Fill = Card;
+            _btnToggleFilter.TextColor = TextPrimary;
+        }
+        _btnToggleFilter.Invalidate();
     }
 }

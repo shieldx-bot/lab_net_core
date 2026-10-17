@@ -32,6 +32,7 @@ public class PublicationSearchControl : UserControl, INavigatable
     private readonly EmptyResultsControl _emptyControl = new();
     private readonly LoadingSkeletonControl _loadingControl = new();
     private readonly Label _lblParam = new();
+    private bool _isFilterVisible = true;
 
     // Query & State Management
     private CancellationTokenSource? _searchCts;
@@ -49,6 +50,7 @@ public class PublicationSearchControl : UserControl, INavigatable
     public int PageSize => _pageSize;
     public int TotalCount => _totalCount;
     public bool IsLoading => _isLoading;
+    public bool IsFilterVisible => _isFilterVisible;
     private readonly IPublicationService? _publicationService;
 
     public PublicationSearchControl(IPublicationService? publicationService = null)
@@ -66,13 +68,7 @@ public class PublicationSearchControl : UserControl, INavigatable
     {
         SuspendLayout();
 
-        // 1. Left Rail (Width 280px, Dock Left)
-        _filterRail.Dock = DockStyle.Left;
-        _filterRail.FilterApplied += (criteria) => _ = ExecuteSearchAsync(1);
-        _filterRail.FilterReset += () => _ = ExecuteSearchAsync(1);
-        Controls.Add(_filterRail);
-
-        // 2. Right Canvas (Dock Fill)
+        // 1. Right Canvas (Dock Fill - must be added BEFORE Left Rail so Left Rail takes its 280px docking edge)
         _pnlResultsCanvas.Dock = DockStyle.Fill;
         _pnlResultsCanvas.BackColor = Surface;
 
@@ -84,6 +80,7 @@ public class PublicationSearchControl : UserControl, INavigatable
         };
         _headerStrip.ResetFiltersRequested += (s, e) => _filterRail.ResetDefaults();
         _headerStrip.ChipDismissed += (s, tag) => _filterRail.RemoveFacet(tag);
+        _headerStrip.FilterToggleRequested += (s, e) => ToggleFilterVisibility();
         _pnlResultsCanvas.Controls.Add(_headerStrip);
 
         // Pagination Strip (Dock Bottom)
@@ -95,25 +92,57 @@ public class PublicationSearchControl : UserControl, INavigatable
         };
         _pnlResultsCanvas.Controls.Add(_paginationStrip);
 
-        // Scroll Container (Center Results)
+        // Empty Results State (Dock Fill)
+        _emptyControl.Dock = DockStyle.Fill;
+        _emptyControl.Visible = false;
+        _emptyControl.ResetClicked += (s, e) => _filterRail.ResetDefaults();
+        _pnlResultsCanvas.Controls.Add(_emptyControl);
+
+        // Loading Skeleton State (Dock Fill)
+        _loadingControl.Dock = DockStyle.Fill;
+        _loadingControl.Visible = false;
+        _pnlResultsCanvas.Controls.Add(_loadingControl);
+
+        // Scroll Container (Center Results, Dock Fill)
         _scrollContainer.Dock = DockStyle.Fill;
         _scrollContainer.AutoScroll = true;
         _scrollContainer.BackColor = Surface;
         _scrollContainer.Padding = new Padding(16, 12, 16, 12);
         _pnlResultsCanvas.Controls.Add(_scrollContainer);
 
-        // Empty Results State
-        _emptyControl.Visible = false;
-        _emptyControl.ResetClicked += (s, e) => _filterRail.ResetDefaults();
-        _pnlResultsCanvas.Controls.Add(_emptyControl);
+        // 2. Left Rail (Width 280px, Dock Left)
+        _filterRail.Dock = DockStyle.Left;
+        _filterRail.Width = 280;
+        _filterRail.FilterApplied += (criteria) => _ = ExecuteSearchAsync(1);
+        _filterRail.FilterReset += () => _ = ExecuteSearchAsync(1);
 
-        // Loading Skeleton State
-        _loadingControl.Visible = false;
-        _pnlResultsCanvas.Controls.Add(_loadingControl);
-
+        // Order of adding controls in WinForms Docking:
+        // Controls added earlier have lower docking precedence than controls added later.
+        // Therefore, adding DockStyle.Fill first, then DockStyle.Left second guarantees
+        // that DockStyle.Left claims its 280px strip on the left edge, and DockStyle.Fill
+        // fluidly scales to occupy the EXACT remaining width on the right without overlapping!
         Controls.Add(_pnlResultsCanvas);
+        Controls.Add(_filterRail);
 
         ResumeLayout(false);
+    }
+
+    /// <summary>
+    /// Ẩn / hiện thanh bộ lọc FacetedFilterRail linh hoạt, tự động mở rộng vùng kết quả bên phải.
+    /// </summary>
+    public void ToggleFilterVisibility()
+    {
+        SetFilterVisibility(!_isFilterVisible);
+    }
+
+    /// <summary>
+    /// Thiết lập trạng thái hiển thị của thanh bộ lọc và đồng bộ nút bấm trên ribbon.
+    /// </summary>
+    public void SetFilterVisibility(bool visible)
+    {
+        _isFilterVisible = visible;
+        _filterRail.Visible = visible;
+        _headerStrip.SetFilterVisibilityState(visible);
     }
 
     /// <summary>
