@@ -40,7 +40,13 @@ public static class Gfx
     public static void String(Graphics g, string s, Font f, Color c, Rectangle box, StringAlignment align = StringAlignment.Near, StringAlignment line = StringAlignment.Center)
     {
         using var b = new SolidBrush(c);
-        using var fmt = new StringFormat { Alignment = align, LineAlignment = line, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+        using var fmt = new StringFormat(StringFormat.GenericTypographic)
+        {
+            Alignment = align,
+            LineAlignment = line,
+            Trimming = StringTrimming.EllipsisCharacter,
+            FormatFlags = StringFormatFlags.NoWrap
+        };
         g.DrawString(s, f, b, box, fmt);
     }
 
@@ -84,7 +90,8 @@ public class FlatButton : Control
     public FlatButton()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw
+               | ControlStyles.SupportsTransparentBackColor, true);
         Cursor = Cursors.Hand;
         BackColor = Color.Transparent;
         Height = 34;
@@ -122,19 +129,24 @@ public class FlatButton : Control
         int contentW = (Icon != IconId.None ? iconSize + 7 : 0) + (int)Gfx.Measure(g, Text, f).Width + (badgeW > 0 ? badgeW : 0);
         x = (Width - contentW) / 2;
 
+        int badgeOffset = badgeW > 0 ? (badgeW + 4) : 0;
+
         if (Icon != IconId.None)
         {
             Icons.Draw(g, Icon, x, (Height - iconSize) / 2, iconSize, text);
             x += iconSize + 7;
+            var textRect = new Rectangle(x, 0, Math.Max(0, Width - x - badgeOffset - 4), Height);
+            Gfx.String(g, Text, f, text, textRect, align: StringAlignment.Near, line: StringAlignment.Center);
         }
-
-        int textW = (int)Gfx.Measure(g, Text, f).Width;
-        Gfx.String(g, Text, f, text, new Rectangle(x, 0, textW + 2, Height), line: StringAlignment.Center);
-        x += textW;
+        else
+        {
+            var textRect = new Rectangle(8, 0, Math.Max(0, Width - 16 - badgeOffset), Height);
+            Gfx.String(g, Text, f, text, textRect, align: StringAlignment.Center, line: StringAlignment.Center);
+        }
 
         if (badgeW > 0)
         {
-            var br = new Rectangle(x + 8, (Height - 18) / 2, badgeW - 4, 18);
+            var br = new Rectangle(Width - badgeW - 12, (Height - 18) / 2, badgeW - 4, 18);
             Gfx.FillRR(g, br, 4, WithAlpha(Color.Black, 40));
             Gfx.String(g, RightBadge!, MicroBold, WithAlpha(Color.White, 235), br, StringAlignment.Center);
         }
@@ -154,7 +166,8 @@ public class Pill : Control
     public Pill()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw
+               | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
     }
 
@@ -182,6 +195,6 @@ public class Pill : Control
             g.FillEllipse(b, x, Height / 2 - dot / 2, dot, dot);
             x += dot + 6;
         }
-        Gfx.String(g, Text, f, Fore, new Rectangle(x, 0, textW + 2, Height), StringAlignment.Near);
+        Gfx.String(g, Text, f, Fore, new Rectangle(x, 0, Math.Max(0, Width - x), Height), StringAlignment.Near);
     }
 }

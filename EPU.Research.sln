@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EPU.Research.Tests", "EPU.R
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EPU.Research.UI.WinForms", "EPU.Research.UI.WinForms\EPU.Research.UI.WinForms.csproj", "{05A43F48-34A1-4384-8902-375C83F9003B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EPU.Research.UI.WinForms.Tests", "EPU.Research.UI.WinForms.Tests\EPU.Research.UI.WinForms.Tests.csproj", "{10C8B84E-3931-4DE4-8C2B-71740634CC81}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,5 +50,9 @@ Global
 		{05A43F48-34A1-4384-8902-375C83F9003B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{05A43F48-34A1-4384-8902-375C83F9003B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{05A43F48-34A1-4384-8902-375C83F9003B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{10C8B84E-3931-4DE4-8C2B-71740634CC81}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{10C8B84E-3931-4DE4-8C2B-71740634CC81}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{10C8B84E-3931-4DE4-8C2B-71740634CC81}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{10C8B84E-3931-4DE4-8C2B-71740634CC81}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

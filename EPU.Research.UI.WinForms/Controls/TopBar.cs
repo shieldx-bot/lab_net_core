@@ -16,7 +16,12 @@ namespace EPU.Research.UI.WinForms.Controls;
 public class TopBar : EpuPanel
 {
     private bool _bellHover, _searchHover;
+    private readonly TextBox _searchBox = new();
+
     public event Action<string>? Hint; // gửi gợi ý xuống status bar
+    public event Action<string>? SearchSubmitted;
+    public event Action? NotificationClicked;
+    public event Action? ProfileClicked;
 
     public TopBar()
     {
@@ -24,6 +29,34 @@ public class TopBar : EpuPanel
         Height = TopBarH;
         BackColor = Primary;
         Cursor = Cursors.Default;
+
+        _searchBox.BorderStyle = BorderStyle.None;
+        _searchBox.BackColor = Blend(PrimaryCont, Primary, 0.45f);
+        _searchBox.ForeColor = Color.White;
+        _searchBox.Font = Caption;
+        _searchBox.PlaceholderText = "Tìm kiếm bài báo, tác giả, đề tài, DOI... (Ctrl+F)";
+        _searchBox.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                SearchSubmitted?.Invoke(_searchBox.Text.Trim());
+            }
+        };
+        Controls.Add(_searchBox);
+    }
+
+    public void FocusSearch()
+    {
+        _searchBox.Focus();
+        _searchBox.SelectAll();
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        var s = SearchRect;
+        _searchBox.SetBounds(s.X + 36, s.Y + 8, s.Width - 96, 20);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -34,6 +67,7 @@ public class TopBar : EpuPanel
         if (overSearch != _searchHover || overBell != _bellHover)
         {
             _searchHover = overSearch; _bellHover = overBell;
+            _searchBox.BackColor = _searchHover ? PrimaryCont : Blend(PrimaryCont, Primary, 0.45f);
             Cursor = overSearch || overBell ? Cursors.Hand : Cursors.Default;
             Invalidate();
         }
@@ -42,14 +76,29 @@ public class TopBar : EpuPanel
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        _searchHover = _bellHover = false; Invalidate();
+        _searchHover = _bellHover = false;
+        _searchBox.BackColor = Blend(PrimaryCont, Primary, 0.45f);
+        Invalidate();
     }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        if (SearchRect.Contains(e.Location)) Hint?.Invoke("Tìm kiếm toàn cục (Ctrl+F): bài báo, tác giả, DOI — FR-PUB-03");
-        else if (BellRect.Contains(e.Location)) Hint?.Invoke("3 thông báo mới: hạn nộp đề tài Cấp Trường còn 12 ngày");
+        if (SearchRect.Contains(e.Location))
+        {
+            _searchBox.Focus();
+            Hint?.Invoke("Tìm kiếm toàn cục (Ctrl+F): bài báo, tác giả, DOI — FR-PUB-03");
+        }
+        else if (BellRect.Contains(e.Location))
+        {
+            NotificationClicked?.Invoke();
+            Hint?.Invoke("3 thông báo mới: hạn nộp đề tài Cấp Trường còn 12 ngày");
+        }
+        else if (e.X >= Width - 248 && e.X <= Width - 18)
+        {
+            ProfileClicked?.Invoke();
+            Hint?.Invoke("Hồ sơ cá nhân & Thông tin tài khoản — FR-USER-03");
+        }
     }
 
     internal Rectangle SearchRect => new((Width - 620) / 2, 11, 560, 34);
@@ -73,8 +122,6 @@ public class TopBar : EpuPanel
         Gfx.FillRR(g, s, 17, _searchHover ? PrimaryCont : Blend(PrimaryCont, Primary, 0.45f));
         Gfx.DrawRR(g, s, 17, PrimaryLine);
         Icons.Draw(g, IconId.Search, s.X + 12, s.Y + 9, 16, OnPrimaryCont);
-        Gfx.String(g, "Tìm kiếm bài báo, tác giả, đề tài, DOI... (Ctrl+F)", Caption, WithAlpha(Color.White, 150),
-            new Rectangle(s.X + 36, s.Y, s.Width - 100, s.Height), StringAlignment.Near);
         var kb = new Rectangle(s.Right - 52, s.Y + 7, 44, 20);
         Gfx.FillRR(g, kb, 4, WithAlpha(Color.White, 26));
         Gfx.String(g, "Ctrl+F", MicroBold, WithAlpha(Color.White, 190), kb, StringAlignment.Center);
@@ -149,8 +196,41 @@ public class SideNav : EpuPanel
     }
 
     private const int HeadH = 44; // khoảng cách từ mép trên tới mục điều hướng đầu tiên
+    private const int ItemH = 38;
+    private const int ItemPitch = 40; // 38px item + 2px inter-item gap
+    private const int SectionHeaderH = 16;
+    private const int SectionMarginTop = 28; // khoảng cách tối thiểu từ mục trước tới tiêu đề nhóm
+    private const int SectionMarginBottom = 8; // khoảng cách từ tiêu đề nhóm tới mục kế tiếp
+    // Extra offset per intermediate section: 28px top + 16px header + 8px bottom - 2px standard gap = 50px
+    private const int SectionBreakGap = SectionMarginTop + SectionHeaderH + SectionMarginBottom - (ItemPitch - ItemH);
 
-    private Rectangle ItemRect(int i) => new(10, HeadH + i * 40, Width - 20, 38);
+    /// <summary>
+    /// Đếm số lần chuyển nhóm (section break) đứng trước mục chỉ số i (bỏ qua nhóm đầu tiên ở i=0).
+    /// </summary>
+    private int GetSectionBreakCount(int index)
+    {
+        if (index <= 0 || Items.Length == 0) return 0;
+        int count = 0;
+        string lastSection = Items[0].Section;
+        for (int j = 1; j <= index && j < Items.Length; j++)
+        {
+            if (!string.IsNullOrEmpty(Items[j].Section) && Items[j].Section != lastSection)
+            {
+                lastSection = Items[j].Section;
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// Tính toán bounding rectangle động, có bù trừ chiều cao tiêu đề nhóm để không đè chữ.
+    /// </summary>
+    private Rectangle ItemRect(int i)
+    {
+        int y = HeadH + i * ItemPitch + GetSectionBreakCount(i) * SectionBreakGap;
+        return new Rectangle(10, y, Width - 20, ItemH);
+    }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
@@ -161,17 +241,32 @@ public class SideNav : EpuPanel
 
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hover = -1; Invalidate(); }
 
+    /// <summary>
+    /// Đồng bộ chỉ số mục đang chọn từ bên ngoài (tuỳ chọn kích hoạt sự kiện Navigate).
+    /// </summary>
+    public void SelectIndex(int index, bool triggerEvent = false)
+    {
+        if (index >= 0 && index < Items.Length && index != Selected)
+        {
+            Selected = index;
+            for (int i = 0; i < Items.Length; i++)
+                Items[i] = Items[i] with { Active = i == index };
+            Invalidate();
+            if (triggerEvent)
+                Navigate?.Invoke(index);
+        }
+    }
+
+    /// <summary>Đồng bộ chỉ số mục đang chọn mà không kích hoạt sự kiện Navigate.</summary>
+    public void SelectItem(int index) => SelectIndex(index, false);
+
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
         int h = Hit(e.Location);
-        if (h >= 0 && h != Selected)
+        if (h >= 0)
         {
-            Selected = h;
-            var copy = Items; // chuyển active sang mục mới
-            for (int i = 0; i < copy.Length; i++) copy[i] = copy[i] with { Active = i == h };
-            Invalidate();
-            Navigate?.Invoke(h);
+            SelectIndex(h, triggerEvent: true);
         }
     }
 
@@ -199,6 +294,13 @@ public class SideNav : EpuPanel
             if (it.Section != "" && it.Section != lastSection)
             {
                 lastSection = it.Section;
+                if (i > 0)
+                {
+                    // Đường kẻ phân cách giữa các khối tác vụ (đặt tại r.Y - 34)
+                    using var divPen = new Pen(Border);
+                    g.DrawLine(divPen, 14, r.Y - 34, Width - 14, r.Y - 34);
+                }
+
                 Gfx.String(g, it.Section, MicroBold, TextMuted,
                     new Rectangle(r.X + 10, r.Y - 24, r.Width, 16), StringAlignment.Near);
             }

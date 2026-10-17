@@ -1,0 +1,800 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#74777f", "primary": "#002045", "surface": "#f7f9fb", "surface-container-lowest": "#ffffff", "neutral-surface-alt": "#EDF2F7", "on-primary-fixed": "#001b3c", "on-secondary-fixed": "#410003", "badge-q4": "#3D4852", "on-tertiary-fixed": "#331100", "on-secondary": "#ffffff", "surface-bright": "#f7f9fb", "badge-q3": "#1C6944", "on-background": "#191c1e", "on-tertiary-container": "#f57d32", "tertiary-fixed": "#ffdbca", "surface-container-low": "#f2f4f6", "inverse-primary": "#adc7f7", "inverse-surface": "#2d3133", "surface-container-high": "#e6e8ea", "tertiary-fixed-dim": "#ffb68f", "surface-variant": "#e0e3e5", "primary-container": "#1a365d", "surface-container-highest": "#e0e3e5", "on-error": "#ffffff", "on-primary": "#ffffff", "secondary": "#b52426", "secondary-container": "#ff5a55", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#2d476f", "secondary-fixed-dim": "#ffb3ad", "tertiary-container": "#5d2500", "surface-card": "#FFFFFF", "on-surface-variant": "#43474e", "background": "#f7f9fb", "secondary-fixed": "#ffdad6", "surface-tint": "#455f88", "on-primary-container": "#86a0cd", "outline-variant": "#c4c6cf", "error-container": "#ffdad6", "tertiary": "#3b1500", "on-secondary-fixed-variant": "#920212", "text-primary": "#0F172A", "on-error-container": "#93000a", "on-surface": "#191c1e", "badge-q2": "#1E4E8C", "primary-fixed-dim": "#adc7f7", "on-tertiary-fixed-variant": "#773200", "error": "#ba1a1a", "on-secondary-container": "#600008", "badge-q1": "#821A1A", "inverse-on-surface": "#eff1f3", "primary-fixed": "#d6e3ff", "surface-container": "#eceef0", "surface-dim": "#d8dadc" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-lg": "1.25rem", "gutter": "1rem", "margin": "1.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-md": "0.75rem" }, "fontFamily": { "body-md": ["\"Source Sans 3\""], "label-lg": ["\"Source Sans 3\""], "label-md": ["\"Source Sans 3\""], "title-md": ["\"Source Sans 3\""], "title-lg": ["\"Source Sans 3\""], "display-lg": ["\"Source Sans 3\""], "headline-md": ["\"Source Sans 3\""], "body-sm": ["\"Source Sans 3\""], "body-lg": ["\"Source Sans 3\""], "label-sm": ["\"Source Sans 3\""], "headline-lg": ["\"Source Sans 3\""] }, "fontSize": { "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }], "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "display-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-14 bg-primary-container text-on-primary z-50 flex items-center justify-between px-margin shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md"><img alt="EPU Academic Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIveQUiiJirBn2uzAqABRPIC1-AyHHpcqZIZwaSbJzYuBLn8n1ryR5msiz7OFDdDYNrvAHlKtkRl9AL1ROgRsTytjfGPYFOfK_quCoq-txsV51G9RC6PRejzY23EJRTfeKJBEIf5XIzBBd7jPoWHmZdEUUrsotPSExYrmVbPSdcUyrXRURfwOHEBEHreSmZD7DqKCzwAUav3EOUjNcaWqJ1XtnCAoHjyq0RxPZ8iE1g9BH0mSP5XOV"><div class="flex flex-col"><span class="font-headline-lg text-title-md font-bold uppercase tracking-wider text-on-primary">ĐẠI HỌC ĐIỆN LỰC</span><span class="font-label-sm text-label-sm text-on-primary-container tracking-widest">EPU RESEARCH HUB</span></div><div class="hidden md:flex items-center gap-space-xs text-on-primary-container font-label-sm text-label-sm ml-space-md pl-space-md border-l border-primary-fixed-dim/20"><span class="">EPU Hub</span><span class="text-outline-variant">&gt;</span><span class="">Tác vụ Nghiên cứu</span><span class="text-outline-variant">&gt;</span><span class="text-on-primary font-bold">Quản lý Sở hữu Trí tuệ &amp; Sáng chế</span></div></div><div class="flex-1 max-w-md mx-space-lg hidden xl:block"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-space-md text-outline-variant text-[18px]">search</span><input class="w-full pl-10 pr-space-md py-space-xs bg-surface-container-lowest text-text-primary placeholder:text-outline font-body-sm text-body-sm rounded-lg border-0 focus:ring-2 focus:ring-secondary focus:outline-none" placeholder="Tìm kiếm bằng sáng chế, đơn SHTT, tác giả... (Ctrl+F)" type="text"><div class="absolute right-space-sm px-space-xs py-0.5 bg-neutral-surface-alt rounded font-label-sm text-label-sm text-outline font-mono">Ctrl+F</div></div></div><div class="flex items-center gap-space-md"><button class="p-space-xs rounded text-on-primary hover:bg-primary transition-colors flex items-center" title="Phím tắt hệ thống" type="button"><span class="material-symbols-outlined text-[20px]">keyboard</span></button><button class="relative p-space-xs rounded text-on-primary hover:bg-primary transition-colors flex items-center" title="Thông báo" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-0.5 right-0.5 w-4 h-4 bg-secondary text-on-secondary rounded-full font-label-sm text-label-sm flex items-center justify-center text-[10px] font-bold">3</span></button><div class="flex items-center bg-primary rounded px-space-xs py-0.5 font-label-sm text-label-sm gap-1 text-on-primary"><span class="font-bold text-on-primary">VI</span><span class="text-outline-variant">|</span><span class="text-on-primary-container hover:text-on-primary cursor-pointer">EN</span></div><div class="flex items-center gap-space-sm pl-space-sm border-l border-primary-fixed-dim/20"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left hidden lg:block"><span class="font-label-lg text-label-md text-on-primary leading-tight font-bold">PGS.TS. Nguyễn Văn A</span><span class="font-body-sm text-label-sm text-on-primary-container leading-tight">Khoa Công nghệ Thông tin</span></div><span class="material-symbols-outlined text-on-primary-container text-[18px] cursor-pointer">expand_more</span></div></div></header><aside class="fixed left-0 top-14 bottom-7 w-60 bg-surface-card z-40 flex flex-col border-r border-neutral-surface-alt shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex-1 overflow-y-auto py-space-md px-space-sm"><nav class="flex flex-col gap-space-md" data-active-classes="bg-primary-container text-on-primary font-bold"><div class="flex flex-col gap-1"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Khám phá &amp; Tra cứu</span><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="trang-chu-kham-pha" href="#">Trang chủ &amp; Khám phá</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="tra-cuu-nckh-chuyen-sau" href="#">Tra cứu NCKH chuyên sâu</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="bang-xep-hang-mcda" href="#">Bảng xếp hạng MCDA</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="bao-cao-thong-ke" href="#">Báo cáo &amp; Thống kê</a></div><div class="flex flex-col gap-1 pt-space-xs border-t border-neutral-surface-alt"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Tác vụ GV &amp; SV</span><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="bai-viet-cua-toi" href="#">Bài viết của tôi</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="them-bai-bao-moi" href="#">Thêm bài báo (Smart DOI)</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="de-tai-du-an-nckh" href="#">Đề tài &amp; Dự án NCKH</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded bg-primary-container text-on-primary font-bold font-label-lg text-body-md shadow-sm transition-colors" data-path="man-hinh-12-quan-ly-so-huu-tri-tue-sang-che-patents-tech-transfer-epu-research" href="#"><span class="material-symbols-outlined text-[18px] text-on-primary">lightbulb</span><span class="">Sở hữu trí tuệ &amp; Sáng chế</span></a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="cong-ket-noi-gv-sv" href="#">Cổng kết nối GV &amp; SV</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="gio-chuan-nckh-thuong" href="#">Giờ chuẩn NCKH &amp; Thưởng</a></div><div class="flex flex-col gap-1 pt-space-xs border-t border-neutral-surface-alt"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Quản trị &amp; Thẩm định</span><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="tham-dinh-bai-nop" href="#">Thẩm định bài nộp</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="cau-hinh-thuat-toan-mcda" href="#">Cấu hình thuật toán MCDA</a><a class="flex items-center px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="quan-ly-nguoi-dung" href="#">Quản lý người dùng</a></div></nav></div><div class="h-12 border-t border-neutral-surface-alt flex items-center justify-between px-space-md bg-surface-container-low"><button class="flex items-center gap-space-xs text-outline hover:text-on-surface font-label-sm text-label-sm" type="button"><span class="material-symbols-outlined text-[18px]">menu_open</span><span class="">Thu gọn (68px)</span></button><span class="material-symbols-outlined text-outline text-[16px]">dock_to_left</span></div></aside><div class="pl-60 min-h-screen flex flex-col justify-between pb-7"><main class="w-full pt-14 px-gutter pb-space-lg bg-background flex-1"><div class="flex flex-col w-full gap-space-lg">
+<!-- 1. HEADER & GLOBAL ACTIONS -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm tracking-wider uppercase">
+<span class="material-symbols-outlined text-[14px]">verified_user</span>
+          Khoa học Công nghệ &amp; Đổi mới sáng tạo
+        </span>
+<span class="font-body-sm text-body-sm text-outline">Mã phân hệ: <strong>FR-PAT-01</strong></span>
+<span class="inline-flex items-center gap-1 text-badge-q3 font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-badge-q3"></span>
+          Đồng bộ CSDL Cục Sở hữu Trí tuệ (NOIP)
+        </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary uppercase tracking-tight font-bold">
+        QUẢN LÝ SỞ HỮU TRÍ TUỆ &amp; CHUYỂN GIAO CÔNG NGHỆ
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+        Quản lý vòng đời bảo hộ sáng chế, giải pháp hữu ích, bản quyền phần mềm và thương mại hóa kết quả nghiên cứu EPU - EVN.
+      </p>
+</div>
+<!-- Action Toolbar -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-neutral-surface-alt text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[18px]">menu_book</span>
+<span class="">Sổ tay &amp; Quy định SHTT</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-neutral-surface-alt text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[18px]">insights</span>
+<span class="">Thương mại hóa &amp; Chuyển giao</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-2 rounded-lg bg-secondary hover:bg-secondary-container text-on-secondary font-label-lg text-label-lg shadow-sm transition-all transform active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span class="">Khai báo SHTT mới</span>
+<span class="ml-1 px-1.5 py-0.5 rounded bg-on-secondary/20 font-label-sm text-label-sm font-mono">Ctrl+Shift+I</span>
+</button>
+</div>
+</div>
+<!-- 2. 4-METRIC KPI GRID -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1 -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-lowest shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary group-hover:w-2 transition-all"></div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Tổng tài sản SHTT</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-primary">42</span>
+<span class="font-label-md text-label-md text-badge-q3 font-semibold">+6 năm nay</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">lightbulb</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-space-md pt-space-xs bg-surface-container-low/60 -mx-space-lg -mb-space-lg px-space-lg py-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">14 Sáng chế</span>
+<span class="text-outline font-bold">·</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">18 PM</span>
+<span class="text-outline font-bold">·</span>
+<span class="font-body-sm text-body-sm text-secondary font-bold">10 Đang thẩm định</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-lowest shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-badge-q3 group-hover:w-2 transition-all"></div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Văn bằng chính thức</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-badge-q3">28</span>
+<span class="font-label-md text-label-md text-on-surface-variant">/ 42 đã cấp</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-badge-q3">
+<span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-space-md pt-space-xs bg-surface-container-low/60 -mx-space-lg -mb-space-lg px-space-lg py-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hiệu lực duy trì đạt:</span>
+<span class="font-label-md text-label-md text-badge-q3 font-bold">100% không tranh chấp</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-lowest shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-secondary group-hover:w-2 transition-all"></div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Giá trị chuyển giao</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-secondary">6.85</span>
+<span class="font-title-md text-title-md text-secondary font-bold">Tỷ VNĐ</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">handshake</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-space-md pt-space-xs bg-surface-container-low/60 -mx-space-lg -mb-space-lg px-space-lg py-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">08 hợp đồng li-xăng</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-secondary/10 text-secondary font-bold">EVN HANOI, EVN NPC</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-lowest shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-badge-q2 group-hover:w-2 transition-all"></div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Giờ NCKH &amp; Khen thưởng</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg font-bold text-badge-q2">+2,400</span>
+<span class="font-title-md text-title-md text-on-surface-variant font-semibold">Giờ chuẩn</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-badge-q2">
+<span class="material-symbols-outlined text-[24px]">military_tech</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-space-md pt-space-xs bg-surface-container-low/60 -mx-space-lg -mb-space-lg px-space-lg py-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tổng thưởng quy chế EPU:</span>
+<span class="font-label-md text-label-md text-primary font-bold">320.000.000 VNĐ</span>
+</div>
+</div>
+</div>
+<!-- 3. LEGAL LIFECYCLE TRACKER -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
+<span class="font-title-md text-title-md text-primary font-bold uppercase tracking-wide">
+          Tiến trình Vòng đời Thẩm định Pháp lý SHTT (Quy chuẩn Cục SHTT Việt Nam)
+        </span>
+</div>
+<div class="flex items-center gap-space-sm text-outline font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span class="">Thời gian xử lý trung bình toàn chu trình: <strong>18 - 24 tháng</strong></span>
+</div>
+</div>
+<!-- Process Stepper Horizontal -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md">
+<!-- Step 1 -->
+<div class="relative p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold">BƯỚC 1</span>
+<span class="font-headline-md text-headline-md font-bold text-primary">03</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Thẩm định hình thức</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Đánh giá tính hợp lệ hồ sơ, phân loại IPC (01 - 02 tháng)</span>
+<div class="w-full bg-neutral-surface-alt h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 60%"></div>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded bg-badge-q2 text-on-secondary font-label-sm text-label-sm font-bold">BƯỚC 2</span>
+<span class="font-headline-md text-headline-md font-bold text-badge-q2">04</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Công bố đơn hợp lệ</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Đăng tải Công báo Sở hữu công nghiệp tập A (Tháng thứ 19)</span>
+<div class="w-full bg-neutral-surface-alt h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-badge-q2 h-full rounded-full" style="width: 75%"></div>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded bg-tertiary-container text-on-secondary font-label-sm text-label-sm font-bold">BƯỚC 3</span>
+<span class="font-headline-md text-headline-md font-bold text-tertiary-container">03</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Thẩm định nội dung</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Đánh giá tính mới, trình độ sáng tạo, khả năng áp dụng (12 - 18 thg)</span>
+<div class="w-full bg-neutral-surface-alt h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full" style="width: 45%"></div>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded bg-badge-q3 text-on-secondary font-label-sm text-label-sm font-bold">BƯỚC 4</span>
+<span class="font-headline-md text-headline-md font-bold text-badge-q3">28</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Cấp bằng &amp; Duy trì</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Cấp bằng độc quyền sáng chế, GCN bản quyền phần mềm</span>
+<div class="w-full bg-neutral-surface-alt h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-badge-q3 h-full rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. FACETED FILTER & ACTION BAR -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-sm">
+<!-- Search -->
+<div class="lg:col-span-4 relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-space-md py-2 bg-surface-container-low text-text-primary placeholder:text-outline font-body-sm text-body-sm rounded-lg focus:outline-none focus:bg-surface-container-lowest" placeholder="Tìm theo số bằng, số đơn, tên sáng chế, tác giả..." type="text">
+</div>
+<!-- Filters -->
+<div class="lg:col-span-2">
+<select class="w-full py-2 px-space-sm bg-surface-container-low text-on-surface font-body-sm text-body-sm rounded-lg focus:outline-none focus:bg-surface-container-lowest">
+<option value="">Loại tài sản: Tất cả</option>
+<option value="patent">Bằng Độc quyền Sáng chế</option>
+<option value="utility">Bằng Giải pháp Hữu ích</option>
+<option value="software">Quyền tác giả phần mềm</option>
+<option value="initiative">Sáng kiến kỹ thuật EVN</option>
+</select>
+</div>
+<div class="lg:col-span-2">
+<select class="w-full py-2 px-space-sm bg-surface-container-low text-on-surface font-body-sm text-body-sm rounded-lg focus:outline-none focus:bg-surface-container-lowest">
+<option value="">Trạng thái pháp lý: Tất cả</option>
+<option value="granted">Đã cấp bằng &amp; còn hiệu lực</option>
+<option value="substantive">Đang thẩm định nội dung</option>
+<option value="published">Đã công bố hợp lệ</option>
+<option value="formal">Chờ thẩm định hình thức</option>
+</select>
+</div>
+<div class="lg:col-span-2">
+<select class="w-full py-2 px-space-sm bg-surface-container-low text-on-surface font-body-sm text-body-sm rounded-lg focus:outline-none focus:bg-surface-container-lowest">
+<option value="">Chủ sở hữu: Tất cả</option>
+<option value="epu">Trường ĐH Điện Lực (100%)</option>
+<option value="joint">Đồng sở hữu (EPU - Doanh nghiệp)</option>
+</select>
+</div>
+<!-- Export Actions -->
+<div class="lg:col-span-2 flex items-center justify-end gap-space-xs">
+<button class="flex-1 lg:flex-none inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-surface-container-low hover:bg-neutral-surface-alt text-on-surface font-label-sm text-label-sm transition-colors" title="Xuất file danh mục Excel" type="button">
+<span class="material-symbols-outlined text-[18px] text-badge-q3">table_view</span>
+<span class="">Xuất Excel</span>
+</button>
+<button class="flex-1 lg:flex-none inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-surface-container-low hover:bg-neutral-surface-alt text-on-surface font-label-sm text-label-sm transition-colors" title="Tải toàn bộ tài liệu Patent" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">download</span>
+<span class="">Tải Patent</span>
+</button>
+</div>
+</div>
+<!-- Active Filter Tags & Counter -->
+<div class="flex items-center justify-between flex-wrap pt-space-xs gap-space-xs">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-body-sm text-body-sm text-outline">Đang áp dụng lọc:</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm">
+          Niên khóa: 2020 - 2026
+          <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-q2/10 text-badge-q2 font-label-sm text-label-sm">
+          Khoa: Hệ thống điện &amp; CNTT
+          <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span>
+</span>
+<button class="font-label-sm text-label-sm text-secondary hover:underline ml-1" type="button">Xóa toàn bộ lọc</button>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hiển thị <strong>5</strong> trên tổng số <strong>42</strong> hồ sơ SHTT</span>
+</div>
+</div>
+<!-- 5. MAIN ERGONOMIC DATA TABLE -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm divide-y-0">
+<!-- Sticky Table Header -->
+<thead class="bg-neutral-surface-alt text-on-surface font-label-md text-label-md uppercase tracking-wider sticky top-0 z-10">
+<tr>
+<th class="py-3 px-space-md w-10 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</th>
+<th class="py-3 px-space-md w-48">Số bằng / Số đơn</th>
+<th class="py-3 px-space-md min-w-[340px]">Tên giải pháp / Sáng chế &amp; IPC</th>
+<th class="py-3 px-space-md w-36">Loại tài sản</th>
+<th class="py-3 px-space-md w-56">Tác giả sáng chế (Inventors)</th>
+<th class="py-3 px-space-md w-44">Chủ sở hữu</th>
+<th class="py-3 px-space-md w-48">Trạng thái pháp lý</th>
+<th class="py-3 px-space-md w-44">Thương mại hóa</th>
+<th class="py-3 px-space-md w-32 text-right pr-space-lg">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-text-primary">
+<!-- Row 1: Highlighted Patent Selected -->
+<tr class="bg-primary/5 hover:bg-primary/10 transition-colors">
+<td class="py-3.5 px-space-md text-center">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</td>
+<td class="py-3.5 px-space-md font-mono">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-lg text-label-lg">VN 1-0029811</span>
+<span class="text-outline font-label-sm text-label-sm">Đơn: 1-2024-03412</span>
+<span class="text-outline font-label-sm text-label-sm">Cấp ngày: 18/06/2025</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<a class="font-title-md text-title-md font-bold text-primary hover:text-secondary hover:underline line-clamp-2" href="javascript:void(0)">
+                  Hệ thống bảo vệ thích nghi và điều khiển phối hợp nguồn điện phân tán (DER) tích hợp pin lưu trữ BESS cho lưới điện vi mô (Microgrid)
+                </a>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">IPC: H02J 3/38</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">H02H 7/26</span>
+<span class="inline-flex items-center gap-0.5 text-badge-q3 font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">star</span> Nổi bật 2025
+                  </span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-secondary text-on-secondary font-label-sm text-label-sm font-bold tracking-wider uppercase">
+                BẰNG SÁNG CHẾ
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-md text-label-md">PGS.TS. Nguyễn Văn A <span class="text-secondary">(Chính)</span></span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">ThS. Trần Văn B</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">KS. Lê Minh C</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary">Trường ĐH Điện Lực</span>
+<span class="text-outline font-label-sm text-label-sm">Tỷ lệ: 100% sở hữu</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-q3 text-on-secondary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                ĐÃ CẤP BẰNG (Hiệu lực: 2044)
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-secondary">Li-xăng 1.8 Tỷ VNĐ</span>
+<span class="text-outline font-label-sm text-label-sm">Bên nhận: EVN HANOI</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right pr-space-lg">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-primary" title="Xem chi tiết" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-secondary" title="Tải PDF Văn bằng gốc" type="button">
+<span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+</button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-on-surface-variant" title="Thao tác khác" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Giải pháp hữu ích -->
+<tr class="hover:bg-neutral-surface-alt/60 transition-colors">
+<td class="py-3.5 px-space-md text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</td>
+<td class="py-3.5 px-space-md font-mono">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-lg text-label-lg">VN 2-0008450</span>
+<span class="text-outline font-label-sm text-label-sm">Đơn: 2-2024-00192</span>
+<span class="text-outline font-label-sm text-label-sm">Cấp ngày: 12/01/2026</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<a class="font-title-md text-title-md font-bold text-on-surface hover:text-secondary hover:underline line-clamp-2" href="javascript:void(0)">
+                  Bộ nghịch lưu 3 pha hiệu suất cao có khả năng tự phục hồi điện áp cho hệ thống điện mặt trời áp mái công nghiệp
+                </a>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">IPC: H02M 7/48</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">H02S 40/32</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-badge-q2 text-on-secondary font-label-sm text-label-sm font-bold tracking-wider uppercase">
+                GIẢI PHÁP HỮU ÍCH
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-md text-label-md">TS. Đỗ Hoàng Giang</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">PGS.TS. Nguyễn Văn A</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Đồng sở hữu (50-50)</span>
+<span class="text-outline font-label-sm text-label-sm">EPU &amp; SolarTech BK</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-q3 text-on-secondary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                ĐÃ CẤP BẰNG
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-badge-q3">450 Triệu VNĐ</span>
+<span class="text-outline font-label-sm text-label-sm">Chuyển giao thử nghiệm</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right pr-space-lg">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-primary" type="button"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">picture_as_pdf</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Quyền tác giả phần mềm -->
+<tr class="hover:bg-neutral-surface-alt/60 transition-colors">
+<td class="py-3.5 px-space-md text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</td>
+<td class="py-3.5 px-space-md font-mono">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-lg text-label-lg">4125/2025/QTG</span>
+<span class="text-outline font-label-sm text-label-sm">Cục Bản quyền Tác giả</span>
+<span class="text-outline font-label-sm text-label-sm">Cấp ngày: 04/09/2025</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<a class="font-title-md text-title-md font-bold text-on-surface hover:text-secondary hover:underline line-clamp-2" href="javascript:void(0)">
+                  Phần mềm SCADA mini giám sát và cảnh báo sự cố rơle bảo vệ đường dây 110-220kV trên nền tảng Web &amp; AI Edge
+                </a>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">Web &amp; Python Engine</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">EPU-Lab v2.4</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold tracking-wider uppercase">
+                BẢN QUYỀN PHẦN MỀM
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-md text-label-md">PGS.TS. Lê Quốc Hùng</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">TS. Trần Thị Mai</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">SV. Hoàng Đình E</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary">Trường ĐH Điện Lực</span>
+<span class="text-outline font-label-sm text-label-sm">100% bản quyền viện</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-q3 text-on-secondary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                ĐÃ CẤP GCN BẢN QUYỀN
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-badge-q2">Ứng dụng nội bộ</span>
+<span class="text-outline font-label-sm text-label-sm">Đào tạo kỹ sư điện lực</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right pr-space-lg">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-primary" type="button"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">picture_as_pdf</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Đang thẩm định nội dung -->
+<tr class="hover:bg-neutral-surface-alt/60 transition-colors">
+<td class="py-3.5 px-space-md text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</td>
+<td class="py-3.5 px-space-md font-mono">
+<div class="flex flex-col">
+<span class="font-bold text-outline font-label-lg text-label-lg">Đơn: 1-2025-05890</span>
+<span class="text-outline font-label-sm text-label-sm">Nộp: 15/09/2025</span>
+<span class="text-outline font-label-sm text-label-sm">Công bố: 25/11/2025</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<a class="font-title-md text-title-md font-bold text-on-surface hover:text-secondary hover:underline line-clamp-2" href="javascript:void(0)">
+                  Phương pháp và thiết bị bay không người lái (UAV) tích hợp thị giác máy tính phát hiện nứt vỡ sứ cách điện cao thế tự động
+                </a>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">IPC: G06T 7/00</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">B64C 39/02</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-secondary text-on-secondary font-label-sm text-label-sm font-bold tracking-wider uppercase">
+                BẰNG SÁNG CHẾ
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-md text-label-md">TS. Trần Thị Mai</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">TS. Bùi Văn Tuấn</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary">Trường ĐH Điện Lực</span>
+<span class="text-outline font-label-sm text-label-sm">Khoa CNTT &amp; ĐK-TĐH</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">pending</span>
+                ĐANG THẨM ĐỊNH NỘI DUNG
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-outline font-medium">Đang chào thầu</span>
+<span class="text-outline font-label-sm text-label-sm">Dự kiến cấp: Q4/2026</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right pr-space-lg">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-primary" type="button"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">description</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Đã công bố hợp lệ -->
+<tr class="hover:bg-neutral-surface-alt/60 transition-colors">
+<td class="py-3.5 px-space-md text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</td>
+<td class="py-3.5 px-space-md font-mono">
+<div class="flex flex-col">
+<span class="font-bold text-outline font-label-lg text-label-lg">Đơn: 1-2026-00412</span>
+<span class="text-outline font-label-sm text-label-sm">Nộp: 10/01/2026</span>
+<span class="text-outline font-label-sm text-label-sm">Công báo: Số 431</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<a class="font-title-md text-title-md font-bold text-on-surface hover:text-secondary hover:underline line-clamp-2" href="javascript:void(0)">
+                  Cấu trúc pin thể rắn Li-ion tăng cường độ bền nhiệt cho trạm sạc xe điện nhanh
+                </a>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">IPC: H01M 10/052</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm font-bold text-outline">H02J 7/00</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center px-2 py-1 rounded bg-secondary text-on-secondary font-label-sm text-label-sm font-bold tracking-wider uppercase">
+                BẰNG SÁNG CHẾ
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-primary font-label-md text-label-md">PGS.TS. Nguyễn Văn A</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">TS. Nguyễn Tuấn Kiệt</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-primary">Trường ĐH Điện Lực</span>
+<span class="text-outline font-label-sm text-label-sm">100% Quyền tài sản</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-q2 text-on-secondary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">published_with_changes</span>
+                CÔNG BỐ ĐƠN HỢP LỆ
+              </span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-outline font-medium">Chưa thương mại hóa</span>
+<span class="text-outline font-label-sm text-label-sm">Ươm tạo tại EPU Lab</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right pr-space-lg">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-primary" type="button"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">description</span></button>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination -->
+<div class="flex flex-col sm:flex-row items-center justify-between px-space-lg py-space-md bg-surface-container-low gap-space-sm">
+<div class="flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span class="">Hiển thị mỗi trang:</span>
+<select class="py-1 px-2 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none">
+<option>5 hàng</option>
+<option>10 hàng</option>
+<option>25 hàng</option>
+</select>
+<span class="">(Bản ghi 1 - 5 / 42)</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-neutral-surface-alt flex items-center justify-center text-outline disabled:opacity-50" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-primary text-on-primary font-bold font-label-sm text-label-sm" type="button">1</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-neutral-surface-alt text-on-surface font-label-sm text-label-sm" type="button">2</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-neutral-surface-alt text-on-surface font-label-sm text-label-sm" type="button">3</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-neutral-surface-alt text-on-surface font-label-sm text-label-sm" type="button">...</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-neutral-surface-alt text-on-surface font-label-sm text-label-sm" type="button">9</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-neutral-surface-alt flex items-center justify-center text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 6. BOTTOM INSPECTION / DETAIL DRAWER -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<!-- Header of Detail Pane -->
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<h2 class="font-headline-md text-headline-md font-bold text-primary uppercase">
+          Chi tiết Đối soát Bằng Sáng chế: VN 1-0029811 (Hợp đồng Thương mại hóa EVN)
+        </h2>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-2.5 py-1 rounded bg-badge-q3/10 text-badge-q3 font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+          ĐÃ ĐỐI SOÁT VỚI CSDL NOIP
+        </span>
+<button class="p-1 rounded hover:bg-neutral-surface-alt text-outline" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- 3-Column Detailed Analysis -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Column 1: Patent Claims & Legal Documents (5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">gavel</span>
+            1. Yêu cầu bảo hộ &amp; Hồ sơ Pháp lý
+          </span>
+<span class="font-mono text-label-sm font-bold text-outline">04 Điểm bảo hộ</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest font-body-sm text-body-sm text-on-surface-variant flex flex-col gap-2">
+<p class="font-semibold text-primary">Điểm độc lập (Claim 1):</p>
+<p class="leading-relaxed">
+            Hệ thống bảo vệ thích nghi đa tầng cho Microgrid, bao gồm: module đo lường phasor (PMU) mini đồng bộ thời gian thực GPS, giải thuật tính toán tổng trở động theo ngưỡng dòng điện ngắn mạch biến thiên khi tích hợp biến tần phát nghịch đảo DER...
+          </p>
+<div class="flex items-center gap-2 pt-1 font-mono text-label-sm text-outline">
+<span class="">Phân loại quốc tế: <strong>H02J 3/38, H02H 7/26, G05B 13/02</strong></span>
+</div>
+</div>
+<!-- Attached Documents -->
+<div class="flex flex-col gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Văn bản &amp; Tệp tin đính kèm:</span>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest hover:bg-neutral-surface-alt transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">picture_as_pdf</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Ban_goc_Van_bang_Bao_ho_VN1-0029811.pdf</span>
+<span class="font-body-sm text-label-sm text-outline">Cục Sở hữu trí tuệ · 4.8 MB · Ký số cơ quan</span>
+</div>
+</div>
+<button class="p-1 text-primary hover:text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">download</span></button>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest hover:bg-neutral-surface-alt transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-badge-q2 text-[22px]">description</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Ban_mo_ta_va_Yeu_cau_bao_ho_chuan.pdf</span>
+<span class="font-body-sm text-label-sm text-outline">Đã công bố Công báo số 418 · 1.2 MB</span>
+</div>
+</div>
+<button class="p-1 text-primary hover:text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">download</span></button>
+</div>
+</div>
+</div>
+<!-- Column 2: Academic Contribution & NCKH Credits (3 cols) -->
+<div class="lg:col-span-3 flex flex-col gap-space-md bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">school</span>
+            2. Điểm thưởng &amp; Giờ NCKH
+          </span>
+<span class="px-2 py-0.5 rounded bg-badge-q3 text-on-secondary font-label-sm text-label-sm font-bold">Đã duyệt</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Giờ chuẩn quy đổi:</span>
+<span class="font-headline-md text-headline-md font-bold text-primary">+300 Giờ</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tiền thưởng sáng chế EPU:</span>
+<span class="font-headline-md text-headline-md font-bold text-secondary">50.000.000 đ</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Phân bổ nhóm tác giả:</span>
+<span class="font-label-sm text-label-sm font-bold text-outline">Tỷ lệ</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm mt-1">
+<span class="">PGS.TS. Nguyễn Văn A</span>
+<strong class="text-primary">60% (+180h / 30Tr)</strong>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="">ThS. Trần Văn B</span>
+<strong class="text-primary">25% (+75h / 12.5Tr)</strong>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="">KS. Lê Minh C</span>
+<strong class="text-primary">15% (+45h / 7.5Tr)</strong>
+</div>
+</div>
+<div class="flex items-center gap-2 p-2 rounded-lg bg-badge-q3/10 text-badge-q3 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span class="">QĐ khen thưởng số: <strong>1128/QĐ-ĐHĐL</strong></span>
+</div>
+</div>
+</div>
+<!-- Column 3: Tech Transfer Contract & Royalties (4 cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+            3. Hợp đồng Chuyển giao EVN
+          </span>
+<span class="font-mono font-bold text-secondary text-label-md">1.800.000.000 VNĐ</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex flex-col gap-2 font-body-sm text-body-sm">
+<div class="flex items-center justify-between">
+<span class="text-outline">Số HĐ:</span>
+<span class="font-mono font-bold text-primary">HĐ-CGCN/EPU-EVNHN/2025-08</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-outline">Đối tác nhận li-xăng:</span>
+<span class="font-bold text-on-surface">Tổng công ty Điện lực TP Hà Nội</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-outline">Hình thức chuyển giao:</span>
+<span class="font-semibold text-primary">Li-xăng không độc quyền (5 năm)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-outline">Tiến độ thanh toán:</span>
+<span class="font-bold text-badge-q3">Đã thu Đợt 1 (50% - 900 Triệu)</span>
+</div>
+</div>
+<!-- Profit Distribution Chart / Breakdown -->
+<div class="flex flex-col gap-1.5 p-space-sm rounded-lg bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Cơ cấu phân chia lợi nhuận chuyển giao:</span>
+<div class="w-full h-3 rounded-full flex overflow-hidden my-1">
+<div class="bg-secondary" style="width: 60%" title="60% Nhóm tác giả"></div>
+<div class="bg-primary" style="width: 30%" title="30% Quỹ PT KHCN Nhà trường"></div>
+<div class="bg-badge-q2" style="width: 10%" title="10% Quỹ Khoa Hệ thống điện"></div>
+</div>
+<div class="grid grid-cols-3 gap-1 text-center font-label-sm text-label-sm mt-1">
+<div class="flex flex-col items-center">
+<span class="text-secondary font-bold">60% Nhóm tác giả</span>
+<span class="text-outline font-mono">1.08 Tỷ VNĐ</span>
+</div>
+<div class="flex items-center flex-col">
+<span class="text-primary font-bold">30% Quỹ KHCN EPU</span>
+<span class="text-outline font-mono">540 Triệu VNĐ</span>
+</div>
+<div class="flex items-center flex-col">
+<span class="text-badge-q2 font-bold">10% Khoa Điện</span>
+<span class="text-outline font-mono">180 Triệu VNĐ</span>
+</div>
+</div>
+</div>
+<button class="w-full py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span class="">Xem Hồ sơ nghiệm thu &amp; Biên bản bàn giao</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 7. FOOTER NOTE & LEGAL CITATION -->
+<div class="flex flex-col sm:flex-row items-center justify-between p-space-md rounded-xl bg-surface-container-lowest shadow-sm gap-space-sm">
+<div class="flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-outline text-[20px]">policy</span>
+<span class="">
+        Căn cứ pháp lý: <strong>Luật Sở hữu trí tuệ Việt Nam</strong> &amp; Quy định Quản lý Tài sản Trí tuệ số <strong>412/QĐ-ĐHĐL</strong> của Hiệu trưởng Trường Đại học Điện Lực.
+      </span>
+</div>
+<div class="flex items-center gap-space-md font-body-sm text-body-sm">
+<a class="text-primary hover:underline font-label-md text-label-md" href="javascript:void(0)">Quy trình cấp bằng</a>
+<span class="text-outline">·</span>
+<a class="text-primary hover:underline font-label-md text-label-md" href="javascript:void(0)">Biểu mẫu đơn Cục SHTT</a>
+<span class="text-outline">·</span>
+<a class="text-secondary hover:underline font-label-md text-label-md font-bold" href="javascript:void(0)">Hỗ trợ tư vấn SHTT (Phòng QLKH)</a>
+</div>
+</div>
+</div></main></div><footer class="fixed bottom-0 left-0 right-0 h-7 bg-text-primary text-outline-variant z-50 flex items-center justify-between px-space-md font-body-sm text-label-sm border-t border-inverse-surface"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-badge-q3 animate-pulse"></span><span class="text-surface-bright font-bold">Sẵn sàng</span></div><span class="text-outline">|</span><span class="">CSDL: <strong class="text-surface-bright font-normal">Kết nối ổn định (PostgreSQL 16)</strong></span><span class="text-outline">|</span><span class="">Đồng bộ: 14/08/2026 21:00</span><span class="text-outline">|</span><span class="">Phiên bản: <strong class="text-surface-bright font-normal">1.0.0-PROD</strong></span></div><div class="flex items-center gap-space-md font-mono text-outline-variant"><span class="hover:text-surface-bright cursor-pointer"><span class="text-surface-bright font-bold">[F1]</span> Trợ giúp</span><span class="hover:text-surface-bright cursor-pointer"><span class="text-surface-bright font-bold">[Ctrl+F]</span> Tìm kiếm</span><span class="hover:text-surface-bright cursor-pointer"><span class="text-surface-bright font-bold">[Ctrl+N]</span> Thêm mới</span></div></footer>
+
+</body></html>

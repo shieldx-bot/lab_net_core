@@ -148,10 +148,3 @@ public sealed class DemoAuthGateway : IAuthGateway
     private string? DepartmentNameOf(Guid? id)
         => _departments.FirstOrDefault(d => d.DepartmentId == id)?.DepartmentName;
 }
-
-/// <summary>Phiên làm việc toàn cục (màn hình đăng nhập truyền sang HomeForm).</summary>
-public static class AppSession
-{
-    public static UserDto? CurrentUser { get; set; }
-    public static IAuthGateway? Gateway { get; set; }
-}

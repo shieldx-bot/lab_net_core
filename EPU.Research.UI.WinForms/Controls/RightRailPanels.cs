@@ -15,6 +15,7 @@ namespace EPU.Research.UI.WinForms.Controls;
 public class RankingPanel : EpuPanel
 {
     public event Action<string>? Hint;
+    public event Action? ViewLeaderboardClicked;
 
     public RankingPanel()
     {
@@ -22,12 +23,23 @@ public class RankingPanel : EpuPanel
         BackColor = Color.White;
     }
 
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var foot = new Rectangle(16, Height - 46, Width - 32, 32);
+        Cursor = foot.Contains(e.Location) ? Cursors.Hand : Cursors.Default;
+    }
+
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
         // Vùng footer link "Xem Bảng xếp hạng MCDA toàn trường →"
-        if (e.Y > Height - 46)
+        var foot = new Rectangle(16, Height - 46, Width - 32, 32);
+        if (foot.Contains(e.Location))
+        {
+            ViewLeaderboardClicked?.Invoke();
             Hint?.Invoke("Mở Bảng xếp hạng MCDA toàn trường — FR-RANK-01 (competition ranking)");
+        }
     }
 
     private static readonly Color[] MedalColors = { Gold, FromHex("#94A3B8"), FromHex("#B97A3F"), BorderStrong };

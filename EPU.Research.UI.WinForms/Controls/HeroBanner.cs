@@ -16,33 +16,123 @@ namespace EPU.Research.UI.WinForms.Controls;
 public class HeroBanner : EpuPanel
 {
     private bool _exploreHover, _filterHover;
+    private readonly TextBox _searchBox = new();
+    private readonly List<(string Tag, Rectangle Rect)> _tagRects = new();
+
     public event Action<string>? Hint;
+    public event Action<string>? SearchSubmitted;
+    public event Action? ExploreClicked;
+    public event Action<string>? TopicPillClicked;
+    public event Action? FilterClicked;
+
+    public string SearchKeyword
+    {
+        get => _searchBox.Text.Trim();
+        set => _searchBox.Text = value;
+    }
 
     public HeroBanner()
     {
         Height = 236;
         BackColor = Primary;
+
+        _searchBox.BorderStyle = BorderStyle.None;
+        _searchBox.Font = Body;
+        _searchBox.ForeColor = TextPrimary;
+        _searchBox.BackColor = Color.White;
+        _searchBox.PlaceholderText = "Nhập từ khóa: tên đề tài, bài báo, tác giả, mã DOI, số ISBN, tạp chí...";
+        _searchBox.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                SearchSubmitted?.Invoke(_searchBox.Text.Trim());
+            }
+        };
+        Controls.Add(_searchBox);
+    }
+
+    public void FocusSearch()
+    {
+        _searchBox.Focus();
+        _searchBox.SelectAll();
+    }
+
+    private void UpdateTagRects()
+    {
+        _tagRects.Clear();
+        int cx = Width / 2;
+        int ty = ExploreRect.Bottom + 14;
+        int tx = cx - 480 + 158;
+        using var g = CreateGraphics();
+        foreach (var tag in DemoHomeData.HeroTags)
+        {
+            int w = (int)Gfx.Measure(g, tag, Small).Width + 24;
+            _tagRects.Add((tag, new Rectangle(tx, ty + 1, w, 22)));
+            tx += w + 8;
+        }
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        int cx = Width / 2;
+        var search = new Rectangle(cx - 386, Height / 2 - 6, 428, 46);
+        _searchBox.SetBounds(search.X + 42, search.Y + 12, search.Width - 105, 24);
+        UpdateTagRects();
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        bool ex = ExploreRect.Contains(e.Location), fl = FilterRect.Contains(e.Location);
+        bool ex = ExploreRect.Contains(e.Location);
+        bool fl = FilterRect.Contains(e.Location);
+        bool tagHover = _tagRects.Any(t => t.Rect.Contains(e.Location));
+        bool searchIcon = new Rectangle(Width / 2 - 386, Height / 2 - 6, 40, 46).Contains(e.Location);
+
         if (ex != _exploreHover || fl != _filterHover)
         {
             _exploreHover = ex; _filterHover = fl;
-            Cursor = ex || fl ? Cursors.Hand : Cursors.Default;
             Invalidate();
         }
+        Cursor = (ex || fl || tagHover || searchIcon) ? Cursors.Hand : Cursors.Default;
     }
 
-    protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _exploreHover = _filterHover = false; Invalidate(); }
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _exploreHover = _filterHover = false;
+        Cursor = Cursors.Default;
+        Invalidate();
+    }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        if (ExploreRect.Contains(e.Location)) Hint?.Invoke("Khám phá ngay: mở tra cứu NCKH chuyên sâu — FR-PUB-03 tìm kiếm phân trang OFFSET/FETCH");
-        else if (FilterRect.Contains(e.Location)) Hint?.Invoke("Bộ lọc nâng cao: năm, hạng Q, lĩnh vực, đơn vị");
+        if (ExploreRect.Contains(e.Location))
+        {
+            ExploreClicked?.Invoke();
+        }
+        else if (FilterRect.Contains(e.Location))
+        {
+            FilterClicked?.Invoke();
+            Hint?.Invoke("Bộ lọc nâng cao: năm, hạng Q, lĩnh vực, đơn vị");
+        }
+        else if (new Rectangle(Width / 2 - 386, Height / 2 - 6, 40, 46).Contains(e.Location))
+        {
+            SearchSubmitted?.Invoke(_searchBox.Text.Trim());
+        }
+        else
+        {
+            foreach (var (tag, rect) in _tagRects)
+            {
+                if (rect.Contains(e.Location))
+                {
+                    TopicPillClicked?.Invoke(tag);
+                    break;
+                }
+            }
+        }
     }
 
     private Rectangle ExploreRect => new(Width / 2 + 234, Height / 2 - 6, 152, 46);
@@ -86,8 +176,6 @@ public class HeroBanner : EpuPanel
         var search = new Rectangle(cx - 386, Height / 2 - 6, 428, 46);
         Gfx.FillRR(g, search, 10, Color.White);
         Icons.Draw(g, IconId.Search, search.X + 14, search.Y + 14, 18, TextMuted);
-        Gfx.String(g, "Nhập từ khóa: tên đề tài, bài báo, tác giả, mã DOI, số ISBN, tạp chí...",
-            Caption, TextMuted, new Rectangle(search.X + 42, search.Y, search.Width - 110, search.Height), StringAlignment.Near);
         var kb = new Rectangle(search.Right - 54, search.Y + 7, 44, 20);
         Gfx.FillRR(g, kb, 4, SurfaceAlt);
         Gfx.DrawRR(g, kb, 4, Border);
