@@ -19,3 +19,9 @@ coverage/
 # Secrets — tuyệt đối không commit connection string/mật khẩu (policy.md Mục 9)
 appsettings.*.Local.json
 *.env
+
+# Agent artifacts & logs
+.agents/
+ORIGINAL_REQUEST.md
+PROJECT.md
+gcm-diagnose.log

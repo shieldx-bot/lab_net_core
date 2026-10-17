@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#74777f", "primary": "#002045", "surface": "#f7f9fb", "surface-container-lowest": "#ffffff", "neutral-surface-alt": "#EDF2F7", "on-primary-fixed": "#001b3c", "on-secondary-fixed": "#410003", "badge-q4": "#3D4852", "on-tertiary-fixed": "#331100", "on-secondary": "#ffffff", "surface-bright": "#f7f9fb", "badge-q3": "#1C6944", "on-background": "#191c1e", "on-tertiary-container": "#f57d32", "tertiary-fixed": "#ffdbca", "surface-container-low": "#f2f4f6", "inverse-primary": "#adc7f7", "inverse-surface": "#2d3133", "surface-container-high": "#e6e8ea", "tertiary-fixed-dim": "#ffb68f", "surface-variant": "#e0e3e5", "primary-container": "#1a365d", "surface-container-highest": "#e0e3e5", "on-error": "#ffffff", "on-primary": "#ffffff", "secondary": "#b52426", "secondary-container": "#ff5a55", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#2d476f", "secondary-fixed-dim": "#ffb3ad", "tertiary-container": "#5d2500", "surface-card": "#FFFFFF", "on-surface-variant": "#43474e", "background": "#f7f9fb", "secondary-fixed": "#ffdad6", "surface-tint": "#455f88", "on-primary-container": "#86a0cd", "outline-variant": "#c4c6cf", "error-container": "#ffdad6", "tertiary": "#3b1500", "on-secondary-fixed-variant": "#920212", "text-primary": "#0F172A", "on-error-container": "#93000a", "on-surface": "#191c1e", "badge-q2": "#1E4E8C", "primary-fixed-dim": "#adc7f7", "on-tertiary-fixed-variant": "#773200", "error": "#ba1a1a", "on-secondary-container": "#600008", "badge-q1": "#821A1A", "inverse-on-surface": "#eff1f3", "primary-fixed": "#d6e3ff", "surface-container": "#eceef0", "surface-dim": "#d8dadc" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-lg": "1.25rem", "gutter": "1rem", "margin": "1.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-md": "0.75rem" }, "fontFamily": { "body-md": ["\"Source Sans 3\""], "label-lg": ["\"Source Sans 3\""], "label-md": ["\"Source Sans 3\""], "title-md": ["\"Source Sans 3\""], "title-lg": ["\"Source Sans 3\""], "display-lg": ["\"Source Sans 3\""], "headline-md": ["\"Source Sans 3\""], "body-sm": ["\"Source Sans 3\""], "body-lg": ["\"Source Sans 3\""], "label-sm": ["\"Source Sans 3\""], "headline-lg": ["\"Source Sans 3\""] }, "fontSize": { "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }], "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "display-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-14 bg-primary-container text-on-primary z-50 flex items-center justify-between px-margin shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md"><img alt="EPU Academic Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIveQUiiJirBn2uzAqABRPIC1-AyHHpcqZIZwaSbJzYuBLn8n1ryR5msiz7OFDdDYNrvAHlKtkRl9AL1ROgRsTytjfGPYFOfK_quCoq-txsV51G9RC6PRejzY23EJRTfeKJBEIf5XIzBBd7jPoWHmZdEUUrsotPSExYrmVbPSdcUyrXRURfwOHEBEHreSmZD7DqKCzwAUav3EOUjNcaWqJ1XtnCAoHjyq0RxPZ8iE1g9BH0mSP5XOV"/><div class="flex flex-col"><span class="font-headline-lg text-title-md font-bold uppercase tracking-wider text-on-primary">ĐẠI HỌC ĐIỆN LỰC</span><span class="font-label-sm text-label-sm text-on-primary-container tracking-widest">EPU RESEARCH HUB</span></div></div><div class="flex-1 max-w-xl mx-space-xl"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-space-md text-outline-variant text-[18px]">search</span><input class="w-full pl-10 pr-space-md py-space-xs bg-surface-container-lowest text-text-primary placeholder:text-outline font-body-sm text-body-sm rounded-lg border-0 focus:ring-2 focus:ring-secondary focus:outline-none" placeholder="Tìm kiếm nhanh bài báo, tác giả, DOI, đề tài... (Ctrl+F)" type="text"/><div class="absolute right-space-sm px-space-xs py-0.5 bg-neutral-surface-alt rounded font-label-sm text-label-sm text-outline font-mono">Ctrl+F</div></div></div><div class="flex items-center gap-space-md"><button class="p-space-xs rounded text-on-primary hover:bg-primary transition-colors flex items-center" title="Phím tắt hệ thống" type="button"><span class="material-symbols-outlined text-[20px]">keyboard</span></button><button class="relative p-space-xs rounded text-on-primary hover:bg-primary transition-colors flex items-center" title="Thông báo" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute 0 top-0.5 right-0.5 w-4 h-4 bg-secondary text-on-secondary rounded-full font-label-sm text-label-sm flex items-center justify-center text-[10px] font-bold">3</span></button><div class="flex items-center bg-primary rounded px-space-xs py-0.5 font-label-sm text-label-sm gap-1 text-on-primary"><span class="font-bold text-on-primary">VI</span><span class="text-outline-variant">|</span><span class="text-on-primary-container hover:text-on-primary cursor-pointer">EN</span></div><div class="flex items-center gap-space-sm pl-space-sm border-l border-primary-fixed-dim/20"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left hidden lg:block"><span class="font-label-lg text-label-md text-on-primary leading-tight font-bold">PGS.TS. Nguyễn Văn A</span><span class="font-body-sm text-label-sm text-on-primary-container leading-tight">Khoa Công nghệ Thông tin</span></div><span class="material-symbols-outlined text-on-primary-container text-[18px] cursor-pointer">expand_more</span></div></div></header><aside class="fixed left-0 top-14 bottom-7 w-60 bg-surface-card z-40 flex flex-col border-r border-neutral-surface-alt shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex-1 overflow-y-auto py-space-md px-space-sm"><nav class="flex flex-col gap-space-md" data-active-classes="bg-primary-container text-on-primary font-bold"><div class="flex flex-col gap-1"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Khám phá &amp; Tra cứu</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="trang-chu-kham-pha" href="#"><span class="material-symbols-outlined text-[18px]">home</span><span class="">Trang chủ &amp; Khám phá</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="tra-cuu-nckh-chuyen-sau" href="#"><span class="material-symbols-outlined text-[18px]">search_insights</span><span class="">Tra cứu NCKH chuyên sâu</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="bang-xep-hang-mcda" href="#"><span class="material-symbols-outlined text-[18px]">leaderboard</span><span class="">Bảng xếp hạng MCDA</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="bao-cao-thong-ke" href="#"><span class="material-symbols-outlined text-[18px]">bar_chart</span><span class="">Báo cáo &amp; Thống kê</span></a></div><div class="flex flex-col gap-1 pt-space-xs border-t border-neutral-surface-alt"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Tác vụ GV &amp; SV</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="bai-viet-cua-toi" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span class="">Bài viết của tôi</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="them-bai-bao-moi" href="#"><span class="material-symbols-outlined text-[18px]">add_circle</span><span class="">Thêm bài báo (Smart DOI)</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded bg-primary-container text-on-primary font-bold transition-colors font-label-lg text-body-md shadow-sm" data-path="de-tai-du-an-nckh" href="#"><span class="material-symbols-outlined text-[18px]">science</span><span class="">Đề tài &amp; Dự án NCKH</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="so-huu-tri-tue-sang-che" href="#"><span class="material-symbols-outlined text-[18px]">lightbulb</span><span class="">Sở hữu trí tuệ &amp; Sáng chế</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="cong-ket-noi-gv-sv" href="#"><span class="material-symbols-outlined text-[18px]">handshake</span><span class="">Cổng kết nối GV &amp; SV</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="gio-chuan-nckh-thuong" href="#"><span class="material-symbols-outlined text-[18px]">schedule</span><span class="">Giờ chuẩn NCKH &amp; Thưởng</span></a></div><div class="flex flex-col gap-1 pt-space-xs border-t border-neutral-surface-alt"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Quản trị &amp; Thẩm định</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="tham-dinh-bai-nop" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span class="">Thẩm định bài nộp</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="cau-hinh-thuat-toan-mcda" href="#"><span class="material-symbols-outlined text-[18px]">tune</span><span class="">Cấu hình thuật toán MCDA</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded text-on-surface-variant hover:bg-neutral-surface-alt hover:text-on-surface transition-colors font-label-lg text-body-md" data-path="quan-ly-nguoi-dung" href="#"><span class="material-symbols-outlined text-[18px]">group</span><span class="">Quản lý người dùng</span></a></div></nav></div><div class="h-12 border-t border-neutral-surface-alt flex items-center justify-between px-space-md bg-surface-container-low"><button class="flex items-center gap-space-xs text-outline hover:text-on-surface font-label-sm text-label-sm" type="button"><span class="material-symbols-outlined text-[18px]">menu_open</span><span class="">Thu gọn (68px)</span></button><span class="material-symbols-outlined text-outline text-[16px]">dock_to_left</span></div></aside><div class="pl-60 min-h-screen flex flex-col justify-between pb-7"><main class="w-full pt-14 px-gutter pb-space-lg bg-background flex-1"><div class="flex flex-col w-full relative">
+<!-- Background Simulated Pipeline View (Kanban / Management Canvas) -->
+<div class="flex flex-col gap-space-lg select-none filter blur-[3px] opacity-40 pointer-events-none transition-all">
+<!-- Top Bar Navigation of the page -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-lg text-headline-lg text-primary font-bold">Quản lý Đề tài &amp; Dự án NCKH</span>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-mono-badge text-mono-badge">EPU-RPMS</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Theo dõi tiến độ, phân bổ kinh phí và thẩm định nghiệm thu đề tài các cấp</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-space-sm bg-surface-container-low text-primary rounded-lg font-label-lg text-label-lg flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">filter_list</span> Bộ lọc (14)
+        </button>
+<button class="px-space-md py-space-sm bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span> Đăng ký Đề tài Mới
+        </button>
+</div>
+</div>
+<!-- Summary Metrics -->
+<div class="grid grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Đang Thuyết minh</span>
+<span class="font-display text-display text-primary font-bold">18</span>
+<span class="font-body-sm text-body-sm text-badge-q3">4 đề tài sắp hết hạn nộp</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[26px]">edit_document</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Hội đồng Xét duyệt</span>
+<span class="font-display text-display text-primary font-bold">07</span>
+<span class="font-body-sm text-body-sm text-outline">2 hội đồng trong tuần</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-badge-q2">
+<span class="material-symbols-outlined text-[26px]">groups</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Đang Thực hiện</span>
+<span class="font-display text-display text-primary font-bold">34</span>
+<span class="font-body-sm text-body-sm text-badge-q3">89% đúng tiến độ</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[26px]">run_circle</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Nghiệm thu Đạt</span>
+<span class="font-display text-display text-primary font-bold">12</span>
+<span class="font-body-sm text-body-sm text-badge-q1">Năm học 2025-2026</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-badge-q3">
+<span class="material-symbols-outlined text-[26px]">verified</span>
+</div>
+</div>
+</div>
+<!-- Kanban Stages Columns -->
+<div class="grid grid-cols-4 gap-space-md pb-space-lg">
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col gap-space-sm min-h-[380px]">
+<div class="flex items-center justify-between px-space-xs py-1">
+<span class="font-label-lg text-label-lg font-bold text-primary">1. Khởi tạo / Thuyết minh (18)</span>
+<span class="material-symbols-outlined text-outline text-[18px]">more_horiz</span>
+</div>
+<div class="p-space-sm bg-surface-container-lowest rounded-lg shadow-sm flex flex-col gap-1.5">
+<span class="font-mono-badge text-mono-badge text-badge-q2">BỘ CÔNG THƯƠNG</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold line-clamp-2">Nghiên cứu công nghệ Smart Grid cho nhà máy điện mặt trời</span>
+<span class="font-body-sm text-body-sm text-outline">CN: TS. Hoàng Văn B</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col gap-space-sm min-h-[380px]">
+<div class="flex items-center justify-between px-space-xs py-1">
+<span class="font-label-lg text-label-lg font-bold text-primary">2. Thẩm định Hội đồng (7)</span>
+<span class="material-symbols-outlined text-outline text-[18px]">more_horiz</span>
+</div>
+<div class="p-space-sm bg-surface-container-lowest rounded-lg shadow-sm flex flex-col gap-1.5">
+<span class="font-mono-badge text-mono-badge text-badge-q1">NAFOSTED</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold line-clamp-2">Mô hình AI dự báo phụ tải đỉnh miền Bắc</span>
+<span class="font-body-sm text-body-sm text-outline">CN: PGS.TS. Lê Quốc C</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col gap-space-sm min-h-[380px]">
+<div class="flex items-center justify-between px-space-xs py-1">
+<span class="font-label-lg text-label-lg font-bold text-primary">3. Triển khai Thực hiện (34)</span>
+<span class="material-symbols-outlined text-outline text-[18px]">more_horiz</span>
+</div>
+<div class="p-space-sm bg-surface-container-lowest rounded-lg shadow-sm flex flex-col gap-1.5">
+<span class="font-mono-badge text-mono-badge text-badge-q3">CẤP TRỌNG ĐIỂM</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold line-clamp-2">Chế tạo inverter vi lưới 3 pha công suất cao</span>
+<span class="font-body-sm text-body-sm text-outline">CN: TS. Phạm Thanh D</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col gap-space-sm min-h-[380px]">
+<div class="flex items-center justify-between px-space-xs py-1">
+<span class="font-label-lg text-label-lg font-bold text-primary">4. Nghiệm thu &amp; Bàn giao (12)</span>
+<span class="material-symbols-outlined text-outline text-[18px]">more_horiz</span>
+</div>
+<div class="p-space-sm bg-surface-container-lowest rounded-lg shadow-sm flex flex-col gap-1.5">
+<span class="font-mono-badge text-mono-badge text-badge-q4">CẤP CƠ SỞ</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold line-clamp-2">Hệ thống SCADA phòng thí nghiệm kỹ thuật điện</span>
+<span class="font-body-sm text-body-sm text-outline">CN: ThS. Ngô Đức E</span>
+</div>
+</div>
+</div>
+</div>
+<!-- BACKDROP OVERLAY -->
+<div class="fixed inset-0 top-14 bottom-7 left-60 bg-primary/70 backdrop-blur-sm z-50 flex items-center justify-center p-space-md animate-fade-in" id="project-registration-overlay">
+<!-- MODAL DIALOG CONTAINER -->
+<div class="w-full max-w-5xl max-h-[942px] bg-surface-container-lowest rounded-xl shadow-2xl flex flex-col overflow-hidden text-on-surface transition-all transform scale-100">
+<!-- 1. Modal Header -->
+<div class="px-space-lg py-space-md bg-primary-container text-on-primary flex items-start justify-between relative shadow-md">
+<div class="flex items-center gap-space-md">
+<div class="w-11 h-11 rounded-lg bg-surface-container-lowest/10 flex items-center justify-center text-primary-fixed shrink-0">
+<span class="material-symbols-outlined text-[28px]">science</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<h2 class="font-headline-lg text-headline-md font-bold tracking-tight text-on-primary">
+                Đăng ký Đề tài Nghiên cứu Khoa học Mới
+              </h2>
+<span class="px-2 py-0.5 rounded bg-primary text-primary-fixed font-mono-badge text-label-sm font-semibold tracking-wide">
+                FR-PROJ-01
+              </span>
+<span class="hidden sm:inline-flex px-2 py-0.5 rounded bg-surface-container-lowest/15 text-primary-fixed font-mono-data text-mono-data">
+                [Ctrl + Shift + P]
+              </span>
+</div>
+<p class="font-body-md text-body-sm text-on-primary-container mt-0.5">
+              Khởi tạo thuyết minh đề tài NCKH và thiết lập cam kết sản phẩm đầu ra (Khoa học &amp; Đào tạo)
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-primary-container hover:bg-surface-container-lowest/15 hover:text-on-primary transition-colors" title="Trợ giúp định dạng" type="button">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-primary-container hover:bg-secondary hover:text-on-secondary transition-colors" onclick="document.getElementById('project-registration-overlay').style.display='none'" title="Đóng [ESC]" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Navigation Step Indicators inside modal -->
+<div class="px-space-lg py-2.5 bg-surface-container-low flex items-center gap-space-lg text-on-surface">
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-mono-badge flex items-center justify-center">1</span>
+<span class="font-label-lg text-label-lg">Thông tin chung</span>
+</div>
+<span class="text-outline-variant font-mono-data text-label-sm">&gt;</span>
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-mono-badge flex items-center justify-center">2</span>
+<span class="font-label-lg text-label-lg">Dự toán Kinh phí</span>
+</div>
+<span class="text-outline-variant font-mono-data text-label-sm">&gt;</span>
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-mono-badge flex items-center justify-center">3</span>
+<span class="font-label-lg text-label-lg">KPIs &amp; Sản phẩm</span>
+</div>
+<span class="text-outline-variant font-mono-data text-label-sm">&gt;</span>
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-mono-badge flex items-center justify-center">4</span>
+<span class="font-label-lg text-label-lg">Đính kèm Thuyết minh</span>
+</div>
+</div>
+<!-- 2. Modal Body (Scrollable Multi-Section Form) -->
+<div class="flex-1 overflow-y-auto px-space-lg py-space-md flex flex-col gap-space-lg bg-surface-container-lowest">
+<!-- PHÂN CỤM 1: THÔNG TIN CHUNG ĐỀ TÀI -->
+<section class="flex flex-col gap-space-sm bg-surface-bright p-space-md rounded-xl shadow-sm">
+<div class="flex items-center justify-between pb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded bg-primary"></span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight uppercase">
+                Phân cụm 1: Thông tin chung Đề tài
+              </h3>
+</div>
+<span class="font-label-md text-label-md text-secondary font-semibold">(*) Trường bắt buộc nhập</span>
+</div>
+<div class="grid grid-cols-12 gap-space-md pt-1">
+<!-- Tên đề tài tiếng Việt -->
+<div class="col-span-12 flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface flex items-center gap-1">
+                Tên đề tài tiếng Việt <span class="text-secondary">*</span>
+</label>
+<textarea class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm placeholder:text-outline" placeholder="Nhập đầy đủ tên đề tài theo đề cương phê duyệt..." rows="2">Nghiên cứu phát triển hệ thống điều khiển dự báo mô hình (MPC) tích hợp AI cho lưới điện siêu nhỏ (Microgrid)</textarea>
+</div>
+<!-- Tên đề tài tiếng Anh -->
+<div class="col-span-12 flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface">
+                Tên đề tài tiếng Anh (English Title)
+              </label>
+<textarea class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm placeholder:text-outline" placeholder="Enter scientific proposal title in English..." rows="2">Research and Development of Model Predictive Control (MPC) Integrated with AI for Microgrids</textarea>
+</div>
+<!-- Cấp quản lý đề tài -->
+<div class="col-span-12 md:col-span-6 flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface flex items-center gap-1">
+                Cấp quản lý đề tài <span class="text-secondary">*</span>
+</label>
+<div class="relative">
+<select class="w-full appearance-none h-10 px-3 pr-9 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none shadow-sm font-semibold">
+<option value="cap-nha-nuoc">Cấp Nhà nước / Quỹ NAFOSTED</option>
+<option selected="" value="cap-bo-cong-thuong">Cấp Bộ Công Thương</option>
+<option value="cap-trong-diem-epu">Cấp Trọng điểm EPU</option>
+<option value="cap-co-so-epu">Cấp Cơ sở EPU</option>
+<option value="cap-sinh-vien">Cấp Sinh viên Nghiên cứu khoa học</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-outline pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<!-- Thời gian thực hiện -->
+<div class="col-span-12 md:col-span-6 flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface flex items-center justify-between">
+<span>Thời gian thực hiện (Tháng) <span class="text-secondary">*</span></span>
+<span class="font-mono-badge text-mono-badge text-primary bg-surface-container px-2 py-0.5 rounded">24 tháng</span>
+</label>
+<div class="grid grid-cols-2 gap-2">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-outline text-[18px]">calendar_today</span>
+<input class="w-full pl-9 pr-3 h-10 bg-surface-container-lowest rounded-lg font-mono-data text-body-md text-on-surface shadow-sm focus:outline-none" placeholder="MM/YYYY" type="text" value="10/2026"/>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-outline text-[18px]">event</span>
+<input class="w-full pl-9 pr-3 h-10 bg-surface-container-lowest rounded-lg font-mono-data text-body-md text-on-surface shadow-sm focus:outline-none" placeholder="MM/YYYY" type="text" value="10/2028"/>
+</div>
+</div>
+</div>
+<!-- Đơn vị chủ trì -->
+<div class="col-span-12 md:col-span-6 flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface flex items-center gap-1">
+                Đơn vị chủ trì thực hiện <span class="text-secondary">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-outline text-[18px]">apartment</span>
+<input class="w-full pl-9 pr-3 h-10 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface shadow-sm focus:outline-none" type="text" value="Khoa Hệ thống Điện &amp; Viện Năng lượng EPU"/>
+</div>
+</div>
+<!-- Chủ nhiệm & Thư ký khoa học -->
+<div class="col-span-12 md:col-span-6 flex flex-col gap-1">
+<div class="grid grid-cols-2 gap-2">
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface flex items-center gap-1 truncate">
+                    Chủ nhiệm đề tài <span class="text-secondary">*</span>
+</label>
+<input class="w-full px-3 h-10 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface shadow-sm focus:outline-none font-semibold text-primary" title="PGS.TS. Nguyễn Văn A (Mã CB: CB201201)" type="text" value="PGS.TS. Nguyễn Văn A (CB201201)"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface truncate">
+                    Thư ký khoa học
+                  </label>
+<input class="w-full px-3 h-10 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface shadow-sm focus:outline-none" type="text" value="TS. Trần Thị Mai"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- PHÂN CỤM 2: DỰ TOÁN KINH PHÍ & CƠ CẤU TÀI CHÍNH -->
+<section class="flex flex-col gap-space-sm bg-surface-bright p-space-md rounded-xl shadow-sm">
+<div class="flex items-center justify-between pb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded bg-badge-q2"></span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight uppercase">
+                Phân cụm 2: Dự toán Kinh phí &amp; Cơ cấu Tài chính
+              </h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-outline uppercase font-mono-badge">Tỷ lệ phân bổ:</span>
+<span class="font-mono-badge text-mono-badge bg-primary text-on-primary px-2 py-0.5 rounded">75% NSNN</span>
+<span class="font-mono-badge text-mono-badge bg-surface-container-highest text-primary font-bold px-2 py-0.5 rounded">25% EPU</span>
+</div>
+</div>
+<!-- Total Proposal Input -->
+<div class="grid grid-cols-12 gap-space-md items-start">
+<div class="col-span-12 md:col-span-6 flex flex-col gap-1">
+<label class="font-label-lg text-label-lg font-bold text-on-surface flex items-center justify-between">
+<span>Tổng kinh phí đề xuất <span class="text-secondary">*</span></span>
+<span class="font-body-sm text-label-sm text-secondary font-semibold italic">Một tỷ hai trăm triệu đồng</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-primary text-[20px]">payments</span>
+<input class="w-full pl-10 pr-4 h-11 bg-surface-container-lowest rounded-lg font-mono-data text-headline-sm font-bold text-primary shadow-sm focus:outline-none" type="text" value="1.200.000.000 VNĐ"/>
+</div>
+</div>
+<!-- Breakdown allocation visualization -->
+<div class="col-span-12 md:col-span-6 bg-surface-container-lowest p-space-sm rounded-lg shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-semibold">Cơ cấu cấu thành kinh phí:</span>
+<span class="font-mono-badge text-mono-badge text-outline">100% Tổng duyệt</span>
+</div>
+<!-- Progress allocation bar -->
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary" style="width: 75%;" title="Ngân sách Nhà nước/Bộ: 75%"></div>
+<div class="h-full bg-badge-q2" style="width: 25%;" title="Đối ứng EPU: 25%"></div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-1">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-body-sm text-body-sm text-outline">NS Nhà nước/Bộ (75%):</span>
+</div>
+<span class="font-mono-data text-body-md font-bold text-primary pl-3.5">900.000.000 VNĐ</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-badge-q2"></span>
+<span class="font-body-sm text-body-sm text-outline">Đối ứng EPU &amp; Quỹ (25%):</span>
+</div>
+<span class="font-mono-data text-body-md font-bold text-primary pl-3.5">300.000.000 VNĐ</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- PHÂN CỤM 3: SẢN PHẨM ĐẦU RA CAM KẾT (KPIS & OUTPUTS) -->
+<section class="flex flex-col gap-space-sm bg-surface-bright p-space-md rounded-xl shadow-sm">
+<div class="flex items-center justify-between pb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded bg-badge-q3"></span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight uppercase">
+                Phân cụm 3: Sản phẩm Đầu ra Cam kết (Target Outputs &amp; KPIs)
+              </h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline bg-surface-container px-2 py-0.5 rounded font-mono-badge">Tiêu chí thẩm định bắt buộc</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-1">
+<!-- Output 1: Scopus Q1/Q2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start gap-space-md relative overflow-hidden">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-badge-q1 shrink-0">
+<span class="material-symbols-outlined text-[24px]">auto_stories</span>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary flex items-center gap-1">
+                    Bài báo Scopus Q1/Q2 Quốc tế <span class="text-secondary">*</span>
+</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-badge-q1 font-mono-badge text-label-sm font-bold">
+                    Scopus / WoS
+                  </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Bài báo khoa học thuộc danh mục Q1 hoặc Q2 Scopus được chấp nhận đăng chính thức.</p>
+<div class="mt-2 flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Số lượng cam kết:</span>
+<div class="flex items-center gap-1 bg-surface-container-low rounded-lg p-1">
+<button class="w-6 h-6 rounded bg-surface-container-lowest flex items-center justify-center text-primary font-bold shadow-sm hover:bg-surface-container" type="button">-</button>
+<input class="w-10 text-center font-mono-data text-body-md font-bold bg-transparent focus:outline-none" type="text" value="02"/>
+<button class="w-6 h-6 rounded bg-surface-container-lowest flex items-center justify-center text-primary font-bold shadow-sm hover:bg-surface-container" type="button">+</button>
+</div>
+<span class="font-label-sm text-label-sm text-badge-q3 font-semibold">Bài chuẩn ISI/Scopus</span>
+</div>
+</div>
+</div>
+<!-- Output 2: Tạp chí trong nước / EPU -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start gap-space-md relative overflow-hidden">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-badge-q2 shrink-0">
+<span class="material-symbols-outlined text-[24px]">article</span>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary flex items-center gap-1">
+                    Tạp chí trong nước / Tạp chí EPU
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-badge-q2 font-mono-badge text-label-sm font-bold">
+                    HĐGSNN ≥ 0.5 điểm
+                  </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Công bố trên Tạp chí KH&amp;CN Năng lượng EPU hoặc Tạp chí chuyên ngành uy tín.</p>
+<div class="mt-2 flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Số lượng cam kết:</span>
+<div class="flex items-center gap-1 bg-surface-container-low rounded-lg p-1">
+<button class="w-6 h-6 rounded bg-surface-container-lowest flex items-center justify-center text-primary font-bold shadow-sm hover:bg-surface-container" type="button">-</button>
+<input class="w-10 text-center font-mono-data text-body-md font-bold bg-transparent focus:outline-none" type="text" value="02"/>
+<button class="w-6 h-6 rounded bg-surface-container-lowest flex items-center justify-center text-primary font-bold shadow-sm hover:bg-surface-container" type="button">+</button>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-semibold">Bài báo khoa học</span>
+</div>
+</div>
+</div>
+<!-- Output 3: Sở hữu trí tuệ / Sáng chế -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start gap-space-md relative overflow-hidden">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-badge-q3 shrink-0">
+<span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary flex items-center gap-1">
+                    SHTT / Sáng chế / Giải pháp hữu ích
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-badge-q3 font-mono-badge text-label-sm font-bold">
+                    Cục SHTT
+                  </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Đơn đăng ký hợp lệ hoặc Bằng độc quyền Giải pháp Hữu ích (GPHI) từ Cục SHTT.</p>
+<div class="mt-2 flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Chỉ tiêu:</span>
+<input class="flex-1 h-8 px-2.5 bg-surface-container-low rounded font-body-sm text-body-sm text-on-surface font-semibold focus:outline-none" type="text" value="01 Bằng Độc quyền GPHI hoặc Đơn hợp lệ"/>
+</div>
+</div>
+</div>
+<!-- Output 4: Đào tạo sau ĐH & Kỹ sư -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start gap-space-md relative overflow-hidden">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary flex items-center gap-1">
+                    Chỉ tiêu Đào tạo Nhân lực
+                  </span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-primary font-mono-badge text-label-sm font-bold">
+                    Sau ĐH &amp; ĐH EPU
+                  </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Gắn kết đề tài NCKH với học viên cao học và sinh viên kỹ sư làm tốt nghiệp.</p>
+<div class="mt-2 grid grid-cols-2 gap-2">
+<div class="flex items-center gap-1.5 bg-surface-container-low px-2 py-1 rounded">
+<span class="font-label-sm text-label-sm text-outline">Thạc sĩ:</span>
+<span class="font-mono-data text-body-sm font-bold text-primary">01 Học viên</span>
+</div>
+<div class="flex items-center gap-1.5 bg-surface-container-low px-2 py-1 rounded">
+<span class="font-label-sm text-label-sm text-outline">Đồ án Kỹ sư:</span>
+<span class="font-mono-data text-body-sm font-bold text-primary">02 Đồ án</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- PHÂN CỤM 4: TỆP TIN THUYẾT MINH ĐÍNH KÈM -->
+<section class="flex flex-col gap-space-sm bg-surface-bright p-space-md rounded-xl shadow-sm">
+<div class="flex items-center justify-between pb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded bg-badge-q4"></span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight uppercase">
+                Phân cụm 4: Hồ sơ &amp; Tệp tin Thuyết minh Đề cương Chi tiết
+              </h3>
+</div>
+<a class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">download</span> Tải mẫu BM-01/QLKH-EPU.docx
+            </a>
+</div>
+<!-- Drag & Drop Upload Zone -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container-low transition-colors group">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]">cloud_upload</span>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-primary mt-2">
+              Kéo thả hồ sơ thuyết minh vào đây hoặc <span class="text-badge-q2 underline">Duyệt tệp tin từ máy tính</span>
+</span>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">
+              Hỗ trợ định dạng tài liệu: DOC, DOCX, PDF (Dung lượng tối đa 25MB)
+            </span>
+</div>
+<!-- Uploaded File Card -->
+<div class="flex items-center justify-between p-space-sm bg-surface-container-lowest rounded-xl shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container text-badge-q2 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg font-bold text-primary truncate">
+                  De_cuong_thuyet_minh_MPC_Microgrid_v1.docx
+                </span>
+<div class="flex items-center gap-2 text-outline font-mono-data text-mono-data">
+<span>4.2 MB</span>
+<span>•</span>
+<span>Mẫu BM-01/QLKH-EPU</span>
+<span>•</span>
+<span class="text-badge-q3 font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Đã kiểm tra định dạng
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 rounded-lg bg-surface-container-low text-primary flex items-center justify-center hover:bg-surface-container transition-colors" title="Xem trước tài liệu" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Xóa tệp đính kèm" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- 3. Modal Footer -->
+<div class="px-space-lg py-3 bg-surface-container-low flex flex-wrap items-center justify-between gap-space-md shadow-inner">
+<!-- Auto-save notification -->
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-badge-q3 animate-pulse"></span>
+<span class="font-body-sm text-body-sm text-outline">
+            Đã tự động lưu nháp lúc <strong class="text-on-surface font-mono-data">10:42:15</strong>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="font-body-sm text-body-sm text-badge-q3 font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">cloud_done</span> Dữ liệu an toàn
+          </span>
+</div>
+<!-- Action Button Group -->
+<div class="flex items-center gap-space-sm">
+<!-- Button: Cancel / Close -->
+<button class="px-space-md py-2 rounded-lg bg-surface-container-lowest text-outline hover:text-on-surface hover:bg-surface-container font-label-lg text-label-lg transition-colors" onclick="document.getElementById('project-registration-overlay').style.display='none'" type="button">
+            Hủy bỏ [ESC]
+          </button>
+<!-- Button: Save Draft -->
+<button class="px-space-md py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high font-label-lg text-label-lg flex items-center gap-1.5 transition-colors shadow-sm font-semibold" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span> Lưu bản nháp
+          </button>
+<!-- Button: Submit Proposal to Committee -->
+<button class="px-space-lg py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg flex items-center gap-2 transition-all shadow-md font-bold group" type="button">
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">rocket_launch</span>
+            Nộp Thuyết minh Đề tài (Gửi Hội đồng Thẩm định)
+          </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Keyboard Shortcut Handler for Esc and Modal Quick Interactions
+  document.addEventListener('keydown', function(event) {
+    const modal = document.getElementById('project-registration-overlay');
+    if (!modal) return;
+    
+    // ESC to close
+    if (event.key === 'Escape') {
+      modal.style.display = 'none';
+    }
+    
+    // Ctrl + Shift + P to toggle or focus registration dialog
+    if (event.ctrlKey && event.shiftKey && (event.key === 'P' || event.key === 'p')) {
+      event.preventDefault();
+      modal.style.display = (modal.style.display === 'none') ? 'flex' : 'none';
+    }
+  });
+</script></main></div><footer class="fixed bottom-0 left-0 right-0 h-7 bg-text-primary text-outline-variant z-50 flex items-center justify-between px-space-md font-body-sm text-label-sm border-t border-inverse-surface"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-badge-q3 animate-pulse"></span><span class="text-surface-bright font-bold">Sẵn sàng</span></div><span class="text-outline">|</span><span class="">CSDL: <strong class="text-surface-bright font-normal">Kết nối ổn định (PostgreSQL 16)</strong></span><span class="text-outline">|</span><span class="">Đồng bộ: 14/08/2026 21:00</span><span class="text-outline">|</span><span class="">Phiên bản: <strong class="text-surface-bright font-normal">1.0.0-PROD</strong></span></div><div class="flex items-center gap-space-md font-mono text-outline-variant"><span class="hover:text-surface-bright cursor-pointer"><span class="text-surface-bright font-bold">[F1]</span> Trợ giúp</span><span class="hover:text-surface-bright cursor-pointer"><span class="text-surface-bright font-bold">[Ctrl+F]</span> Tìm kiếm</span><span class="hover:text-surface-bright cursor-pointer"><span class="text-surface-bright font-bold">[Ctrl+N]</span> Thêm mới</span></div></footer>
+</body></html>

@@ -17,18 +17,28 @@ namespace EPU.Research.UI.WinForms.Forms;
 /// </summary>
 public class HomeForm : Form
 {
+    // Chrome controls
     private readonly TopBar _topBar = new();
     private readonly SideNav _nav = new();
     private readonly StatusBar _status = new();
 
-    private readonly EpuPanel _scrollHost = new(); // host cuộn dọc
-    private readonly HeaderBlock _header = new();  // breadcrumb + tiêu đề + nút hành động
+    // View Switching Container
+    private readonly EpuPanel _contentHost = new();
+    private readonly Dictionary<NavView, Control> _viewCache = new();
+    private Control? _activeControl;
+    private NavView _currentView = NavView.Dashboard;
+
+    // Dashboard View Components (NavView.Dashboard)
+    private readonly EpuPanel _scrollHost = new();
+    private readonly HeaderBlock _header = new();
     private readonly HeroBanner _hero = new();
     private readonly StatCard[] _stats;
     private readonly PubListBlock _pubList = new();
     private readonly RankingPanel _ranking = new();
     private readonly DataLinksPanel _links = new();
     private readonly NoticePanel _notices = new();
+
+    public NavView CurrentView => _currentView;
 
     public HomeForm()
     {
@@ -41,36 +51,23 @@ public class HomeForm : Form
         KeyPreview = true;
 
         _stats = DemoHomeData.Stats.Select(s => new StatCard(s)).ToArray();
-        _pubList.Hint += s => _status.SetHint(s);
-        _hero.Hint += s => _status.SetHint(s);
-        _ranking.Hint += s => _status.SetHint(s);
-        _links.Hint += s => _status.SetHint(s);
-        _notices.Hint += s => _status.SetHint(s);
-        _topBar.Hint += s => _status.SetHint(s);
-        _nav.Navigate += i => _status.SetHint($"Điều hướng: {SideNav.Items[i].Label} — màn hình sẽ được bổ sung ở giai đoạn UI tiếp theo");
 
-        // Phím tắt (mô phỏng hành vi thiết kế)
-        KeyDown += (_, e) =>
-        {
-            if (e.Control && e.KeyCode == Keys.F) _status.SetHint("Ctrl+F: ô tìm kiếm toàn cục đã sẵn sàng trên thanh trên");
-            else if (e.Control && e.KeyCode == Keys.N) _status.SetHint("Ctrl+N: mở biểu mẫu Thêm bài báo (Smart DOI) — FR-PUB-01");
-            else if (e.KeyCode == Keys.F1) _status.SetHint("F1: trợ giúp EPU Research Hub");
-        };
+        // 1. Wire Navigation and Action Events
+        WireEvents();
 
-        _header.SyncClicked += () => _status.SetHint("Đồng bộ dữ liệu Crossref/OpenAlex — FR-INT-01..04 chạy thủ công");
-        _header.ExportClicked += () => _status.SetHint("Xuất báo cáo nhanh CSV/JSON/BibTeX — FR-REPORT-02");
-        _header.AddPubClicked += () => _status.SetHint("Thêm bài báo mới (Smart DOI) — FR-PUB-01");
-
-        // Thứ tự thêm: scrollHost trước (dưới cùng), sau đó nav/top/status (dock)
-        Controls.Add(_scrollHost);
+        // 2. Setup Layout & Chrome Z-order
+        Controls.Add(_contentHost);
         Controls.Add(_nav);
         Controls.Add(_topBar);
         Controls.Add(_status);
+        _contentHost.BringToFront();
 
+        _contentHost.Dock = DockStyle.Fill;
+        _contentHost.BackColor = Surface;
+
+        // 3. Build Dashboard View inside _scrollHost
         _scrollHost.AutoScroll = true;
-        _scrollHost.Location = new Point(SideNavW, TopBarH);
-        _scrollHost.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
-
+        _scrollHost.Dock = DockStyle.Fill;
         _scrollHost.Controls.Add(_header);
         _scrollHost.Controls.Add(_hero);
         foreach (var s in _stats) _scrollHost.Controls.Add(s);
@@ -79,26 +76,219 @@ public class HomeForm : Form
         _scrollHost.Controls.Add(_links);
         _scrollHost.Controls.Add(_notices);
 
-        Resize += (_, __) => Reflow();
-        Load += (_, __) => { LayoutChrome(); Reflow(); };
+        // Pre-cache and activate Dashboard view
+        _contentHost.Controls.Add(_scrollHost);
+        _viewCache[NavView.Dashboard] = _scrollHost;
+        _activeControl = _scrollHost;
+
+        _scrollHost.Resize += (_, __) => { if (_currentView == NavView.Dashboard) Reflow(); };
+        Resize += (_, __) => { if (_currentView == NavView.Dashboard) Reflow(); };
+        Load += (_, __) => { Reflow(); };
     }
 
-    /// <summary>Đặt vị trí host cuộn khớp giữa top bar / sidebar / status bar.</summary>
-    private void LayoutChrome()
+    private void WireEvents()
     {
-        _scrollHost.SetBounds(SideNavW, TopBarH,
-            ClientSize.Width - SideNavW, ClientSize.Height - TopBarH - StatusH);
+        // Status bar hints from dashboard controls
+        _pubList.Hint += s => _status.SetHint(s);
+        _hero.Hint += s => _status.SetHint(s);
+        _ranking.Hint += s => _status.SetHint(s);
+        _links.Hint += s => _status.SetHint(s);
+        _notices.Hint += s => _status.SetHint(s);
+        _topBar.Hint += s => _status.SetHint(s);
+
+        // A. SideNav Navigation Mapping
+        _nav.Navigate += index =>
+        {
+            switch (index)
+            {
+                case 0: SwitchView(NavView.Dashboard); break;
+                case 1: SwitchView(NavView.Search); break;
+                case 2: SwitchView(NavView.Leaderboard); break;
+                case 5: SwitchView(NavView.Editor); break;
+                default:
+                    if (index >= 0 && index < SideNav.Items.Length)
+                    {
+                        _status.SetHint($"Mục '{SideNav.Items[index].Label}' đang được phát triển theo lộ trình");
+                    }
+                    else
+                    {
+                        _status.SetHint("Mục được chọn không hợp lệ hoặc đang được phát triển theo lộ trình");
+                    }
+                    SyncSideNavToActiveView();
+                    break;
+            }
+        };
+
+        // B. Hero Banner Actions
+        _hero.SearchSubmitted += keyword => SwitchView(NavView.Search, keyword);
+        _hero.ExploreClicked += () => SwitchView(NavView.Search, _hero.SearchKeyword);
+        _hero.TopicPillClicked += topic => SwitchView(NavView.Search, topic);
+        _hero.FilterClicked += () => SwitchView(NavView.Search, "filter:advanced");
+
+        // C. Dashboard Cards & Buttons
+        _pubList.ViewAllClicked += () => SwitchView(NavView.Search);
+        _ranking.ViewLeaderboardClicked += () => SwitchView(NavView.Leaderboard);
+        _header.AddPubClicked += () => SwitchView(NavView.Editor);
+        _header.SyncClicked += () => _status.SetHint("Đang kích hoạt đồng bộ nền Crossref/OpenAlex... — FR-INT-01..04");
+        _header.ExportClicked += () => _status.SetHint("Mở hộp thoại xuất báo cáo nhanh CSV/JSON/BibTeX — FR-REPORT-02");
+
+        // D. TopBar Global Search & Actions
+        _topBar.SearchSubmitted += query => SwitchView(NavView.Search, query);
+        _topBar.NotificationClicked += () => _status.SetHint("Xem danh sách thông báo và cảnh báo hệ thống");
+        _topBar.ProfileClicked += () => _status.SetHint("Hồ sơ cá nhân & Thông tin tài khoản — FR-USER-03");
+
+        // E. Keyboard Shortcuts
+        KeyDown += (_, e) =>
+        {
+            if (e.Control && e.KeyCode == Keys.F)
+            {
+                e.SuppressKeyPress = true;
+                _topBar.FocusSearch();
+            }
+            else if (e.Control && e.KeyCode == Keys.N)
+            {
+                e.SuppressKeyPress = true;
+                SwitchView(NavView.Editor);
+            }
+            else if (e.KeyCode == Keys.F1)
+            {
+                _status.SetHint("F1: Trợ giúp EPU Research Hub v1.0.0");
+            }
+            else if (e.KeyCode == Keys.Escape && _currentView != NavView.Dashboard)
+            {
+                SwitchView(NavView.Dashboard);
+            }
+        };
     }
 
-    protected override void OnResize(EventArgs e)
+    /// <summary>
+    /// Chuyển đổi view mượt mà, chống rung nháy (anti-flicker double-buffered transition).
+    /// </summary>
+    public void SwitchView(NavView view, object? parameter = null, bool forceReload = false)
     {
-        base.OnResize(e);
-        if (_scrollHost is { IsHandleCreated: true }) LayoutChrome();
+        if (view == _currentView && !forceReload)
+        {
+            if (_activeControl is INavigatable curNav)
+                curNav.OnNavigatedTo(parameter);
+            UpdateStatusHint(view, parameter);
+            return;
+        }
+
+        _contentHost.SuspendLayout();
+        SuspendLayout();
+        try
+        {
+            // 1. Thông báo cho view hiện tại khi rời đi
+            if (_activeControl is INavigatable prevNav)
+                prevNav.OnNavigatedFrom();
+
+            // 2. Lấy hoặc tạo view mục tiêu
+            var targetControl = GetOrCreateView(view, forceReload);
+
+            // 3. Đảm bảo view được gắn vào _contentHost
+            if (!_contentHost.Controls.Contains(targetControl))
+            {
+                targetControl.Dock = DockStyle.Fill;
+                _contentHost.Controls.Add(targetControl);
+            }
+
+            // 4. Hiển thị view mới và ẩn view cũ (không Clear() để tránh nháy nền)
+            targetControl.Visible = true;
+            targetControl.BringToFront();
+
+            if (_activeControl != null && _activeControl != targetControl)
+            {
+                _activeControl.Visible = false;
+            }
+
+            // 5. Cập nhật con trỏ trạng thái
+            _activeControl = targetControl;
+            _currentView = view;
+
+            // 6. Đồng bộ trạng thái trên SideNav
+            SyncSideNavToActiveView();
+
+            // 7. Truyền tham số cho view mới
+            if (targetControl is INavigatable targetNav)
+            {
+                targetNav.OnNavigatedTo(parameter);
+            }
+
+            // 8. Nếu là Dashboard, tính toán lại bố cục responsive
+            if (view == NavView.Dashboard)
+            {
+                Reflow();
+            }
+
+            // 9. Cập nhật Status Bar
+            UpdateStatusHint(view, parameter);
+        }
+        finally
+        {
+            _contentHost.ResumeLayout(true);
+            ResumeLayout(true);
+        }
+    }
+
+    private Control GetOrCreateView(NavView view, bool forceReload = false)
+    {
+        if (view == NavView.Dashboard)
+            return _scrollHost;
+
+        if (!forceReload && _viewCache.TryGetValue(view, out var cached) && !cached.IsDisposed)
+            return cached;
+
+        if (_viewCache.TryGetValue(view, out var old))
+        {
+            _contentHost.Controls.Remove(old);
+            old.Dispose();
+            _viewCache.Remove(view);
+        }
+
+        Control newView = view switch
+        {
+            NavView.Search => AppSession.GetService<PublicationSearchControl>() ?? new PublicationSearchControl(),
+            NavView.Leaderboard => AppSession.GetService<RankingControl>() ?? new RankingControl(),
+            NavView.Editor => AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl(),
+            _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
+        };
+
+        newView.Dock = DockStyle.Fill;
+        _viewCache[view] = newView;
+        return newView;
+    }
+
+    private void SyncSideNavToActiveView()
+    {
+        int targetIndex = _currentView switch
+        {
+            NavView.Dashboard => 0,
+            NavView.Search => 1,
+            NavView.Leaderboard => 2,
+            NavView.Editor => 5,
+            _ => 0
+        };
+        _nav.SelectIndex(targetIndex, triggerEvent: false);
+    }
+
+    private void UpdateStatusHint(NavView view, object? parameter)
+    {
+        string label = view switch
+        {
+            NavView.Dashboard => "Trang chủ & Khám phá",
+            NavView.Search => "Tra cứu NCKH chuyên sâu" + (parameter is string kw && !string.IsNullOrWhiteSpace(kw) ? $" (Từ khóa: \"{kw}\")" : ""),
+            NavView.Leaderboard => "Bảng xếp hạng MCDA toàn trường",
+            NavView.Editor => "Thêm bài báo (Smart DOI)",
+            _ => "Sẵn sàng"
+        };
+        _status.SetHint($"Đang hiển thị: {label}");
     }
 
     /// <summary>Tính lại vị trí toàn bộ section trong vùng cuộn theo bề rộng hiện có.</summary>
     private void Reflow()
     {
+        if (!_scrollHost.Visible || _scrollHost.ClientSize.Width <= 0) return;
+
         int w = _scrollHost.ClientSize.Width;
         int cw = Math.Max(1000, w - 2 * ContentPad);
         int x = ContentPad + Math.Max(0, (w - 2 * ContentPad - cw) / 2);
@@ -219,8 +409,11 @@ public class HomeForm : Form
     private class PubListBlock : EpuPanel
     {
         public event Action<string>? Hint;
+        public event Action? ViewAllClicked;
         private readonly List<PublicationCard> _cards = new();
         private int _activeTab;
+
+        private Rectangle ViewAllRect => new((Width - 340) / 2, ClientRectangle.Bottom - 50, 340, 38);
 
         public PubListBlock()
         {
@@ -242,6 +435,20 @@ public class HomeForm : Form
             base.OnResize(e);
             int y = 84;
             foreach (var c in _cards) { c.Location = new Point(0, y); c.Width = Width; y += c.Height + 12; }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            bool overBtn = ViewAllRect.Contains(e.Location);
+            bool overTabs = e.Y is > 34 and < 62;
+            Cursor = (overBtn || overTabs) ? Cursors.Hand : Cursors.Default;
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            Cursor = Cursors.Default;
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -276,7 +483,7 @@ public class HomeForm : Form
             }
 
             // Nút "Xem toàn bộ" ở đáy block, căn giữa
-            var btn = new Rectangle((Width - 340) / 2, ClientRectangle.Bottom - 50, 340, 38);
+            var btn = ViewAllRect;
             Gfx.FillRR(g, btn, 8, Color.White);
             Gfx.DrawRR(g, btn, 8, Border);
             string label = DemoHomeData.PubViewAll;
@@ -305,8 +512,9 @@ public class HomeForm : Form
                     x += w + 8;
                 }
             }
-            else if (e.Y > ((Control)this).Height - 52)
+            else if (ViewAllRect.Contains(e.Location) || e.Y > ((Control)this).Height - 52)
             {
+                ViewAllClicked?.Invoke();
                 Hint?.Invoke("Xem toàn bộ ấn phẩm: danh sách phân trang FR-PUB-03");
             }
         }

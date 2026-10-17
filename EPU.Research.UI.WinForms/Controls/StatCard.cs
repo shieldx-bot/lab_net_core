@@ -100,36 +100,40 @@ public class StatCard : EpuPanel
 public class PublicationCard : EpuPanel
 {
     private readonly PublicationItem _d;
+    private readonly FlatButton _cta;
+    private readonly FlatButton _detail;
     private bool _btnHot; // hover trên vùng 2 nút
+
+    public event Action<string>? Hint;
+    private void OnHint(string s) => Hint?.Invoke(s);
 
     public PublicationCard(PublicationItem d)
     {
-        _d = d; Height = 148; BackColor = Color.White;
-        var cta = new FlatButton
+        _d = d;
+        _cta = new FlatButton
         {
             Text = "APA / BibTeX", Icon = IconId.Copy, TextFont = SmallBd,
             Fill = Color.White, BorderColor = Border, TextColor = TextSecond,
             Size = new Size(124, 30)
         };
-        var detail = new FlatButton
+        _detail = new FlatButton
         {
             Text = "Xem chi tiết", Icon = IconId.Eye, TextFont = SmallBd,
             Fill = Primary, TextColor = Color.White, Size = new Size(112, 30)
         };
-        cta.Clicked += (_, __) => OnHint("Sao chép trích dẫn APA / BibTeX — FR-REPORT-02 xuất định dạng");
-        detail.Clicked += (_, __) => OnHint("Mở chi tiết ấn phẩm: " + _d.IdLabel + " " + _d.IdValue);
-        Controls.Add(cta); Controls.Add(detail);
-        _cta = cta; _detail = detail;
-    }
+        _cta.Clicked += (_, __) => OnHint("Sao chép trích dẫn APA / BibTeX — FR-REPORT-02 xuất định dạng");
+        _detail.Clicked += (_, __) => OnHint("Mở chi tiết ấn phẩm: " + _d.IdLabel + " " + _d.IdValue);
+        Controls.Add(_cta);
+        Controls.Add(_detail);
 
-    private readonly FlatButton _cta;
-    private readonly FlatButton _detail;
-    public event Action<string>? Hint;
-    private void OnHint(string s) => Hint?.Invoke(s);
+        Height = 148;
+        BackColor = Color.White;
+    }
 
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
+        if (_cta == null || _detail == null) return;
         _cta.Location = new Point(Width - 124 - 16, Height - 40);
         _detail.Location = new Point(Width - 112 - 16 - 124 - 10, Height - 40);
     }
@@ -137,6 +141,7 @@ public class PublicationCard : EpuPanel
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_cta == null || _detail == null) return;
         bool hot = _cta.Bounds.Contains(e.Location) || _detail.Bounds.Contains(e.Location);
         if (hot != _btnHot) { _btnHot = hot; Invalidate(); }
     }

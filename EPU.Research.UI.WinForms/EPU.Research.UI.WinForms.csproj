@@ -27,4 +27,10 @@
     <ProjectReference Include="..\EPU.Research.Application\EPU.Research.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Resources\epu_logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

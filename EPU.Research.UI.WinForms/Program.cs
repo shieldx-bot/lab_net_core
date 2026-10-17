@@ -39,6 +39,7 @@ internal static class Program
         try
         {
             provider = BuildProvider(connectionString);
+            AppSession.Services = provider;
             await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
             await SeedReferenceDataAsync(provider);
             gateway = new DatabaseAuthGateway(provider);
@@ -47,13 +48,17 @@ internal static class Program
         {
             // Không có SQL Server / CSDL chưa tạo → chạy chế độ demo để UI vẫn dùng được
             provider?.Dispose();
+            AppSession.Services = null;
             gateway = new DemoAuthGateway();
         }
 
         System.Windows.Forms.Application.Run(new LoginForm(gateway));
 
         if (provider is not null)
+        {
             await provider.DisposeAsync();
+            AppSession.Services = null;
+        }
     }
 
     /// <summary>Dựng DI container đúng kiến trúc 3 tầng (UI → Application → Infrastructure).</summary>
