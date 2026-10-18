@@ -39,6 +39,9 @@ public class PublicationDetailControl : UserControl, INavigatable
     /// <summary>Yêu cầu quay lại màn Tra cứu (nút Quay lại / phím Esc).</summary>
     public event Action? BackRequested;
 
+    /// <summary>Yêu cầu mở trình biên soạn để chỉnh sửa ấn phẩm (Màn hình 5).</summary>
+    public event Action? EditRequested;
+
     public PublicationDetailControl()
     {
         Dock = DockStyle.Fill;
@@ -98,8 +101,12 @@ public class PublicationDetailControl : UserControl, INavigatable
         };
         _ribbon.ShareClicked += () => StatusHint?.Invoke(this,
             $"Liên kết chia sẻ: epu.edu.vn/research/pub/{_model.ProfileCode}");
-        _ribbon.EditClicked += () => StatusHint?.Invoke(this,
-            "Chỉnh sửa bài (Smart DOI) — chỉ Tác giả/Admin (FR-PUB-06, RBAC tầng BLL)");
+        _ribbon.EditClicked += () =>
+        {
+            StatusHint?.Invoke(this,
+                "Chỉnh sửa bài (Smart DOI) — chỉ Tác giả/Admin (FR-PUB-06, RBAC tầng BLL) — mở Màn hình 5");
+            EditRequested?.Invoke();
+        };
         _ribbon.ExportPdfClicked += () => StatusHint?.Invoke(this,
             $"Xuất bản tóm tắt PDF cho {_model.ProfileCode} — FR-REPORT-02 (đang phát triển theo lộ trình)");
         _ribbon.Hint += h => StatusHint?.Invoke(this, h);

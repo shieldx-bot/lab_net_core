@@ -1,88 +1,356 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
+using EPU.Research.UI.WinForms.Data;
 using EPU.Research.UI.WinForms.Theme;
 using static EPU.Research.UI.WinForms.Theme.EpuTheme;
-using static EPU.Research.UI.WinForms.Theme.EpuFonts;
 
 namespace EPU.Research.UI.WinForms.Controls;
 
 /// <summary>
-/// Màn hình Trình biên soạn bài báo thông minh (Smart DOI &amp; CRediT Taxonomy) (Milestone M4).
-/// Thực thi giao diện INavigatable để tiếp nhận mã DOI hoặc bài báo mẫu từ HomeForm.
+/// MÀN HÌNH 5 — Trình biên soạn Ấn phẩm Khoa học Thông minh
+/// (screen_05_publication_smart_editor). Ghép 6 khối custom-paint theo thiết kế
+/// HTML mẫu: header + thanh trạng thái trùng lặp/dự báo quyền lợi, Multi-Source
+/// Smart Ingestion (DOI/BibTeX/OCR), Bibliographic Metadata, CRediT Taxonomy,
+/// Verification Dossier và thanh hành động dính đáy.
+/// Nghiệp vụ tham chiếu: FR-PUB-01 (thêm mới), FR-PUB-07 (nộp thẩm định 2 cấp),
+/// FR-WORK-01..03 (giờ NCKH QĐ 412).
 /// </summary>
 public class PublicationEditorControl : UserControl, INavigatable
 {
-    private readonly Label _lblTitle = new();
-    private readonly Label _lblSubtitle = new();
-    private readonly Label _lblParam = new();
-    private readonly EpuPanel _bannerCard = new();
+    private readonly EpuPanel _scroll = new() { AutoScroll = true, BackColor = Surface };
+    private readonly EditorHeaderBlock _header = new();
+    private readonly EditorStatusRow _status = new();
+    private readonly IngestionBlock _ingestion = new();
+    private readonly BibliographicBlock _metadata = new();
+    private readonly CreditTableBlock _credit = new();
+    private readonly DossierBlock _dossier = new();
+    private readonly EditorActionBar _actionBar = new();
+
+    private EditorDraftModel _draft = EditorDraftBuilder.BuildDefault();
+
+    /// <summary>Gợi ý trạng thái cho StatusBar của HomeForm.</summary>
+    public event EventHandler<string>? StatusHint;
+
+    /// <summary>Yêu cầu hủy bỏ — quay về màn Tra cứu (phím Esc cũng dùng cho việc này).</summary>
+    public event Action? CancelRequested;
 
     public PublicationEditorControl()
     {
         Dock = DockStyle.Fill;
         BackColor = Surface;
         DoubleBuffered = true;
-        Font = Body;
+        Font = EpuFonts.Body;
 
-        _bannerCard.BackColor = Color.White;
-        _bannerCard.Location = new Point(32, 28);
-        _bannerCard.Size = new Size(960, 160);
-        _bannerCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-
-        _lblTitle.Text = "Thêm bài báo Khoa học mới (Smart DOI & CRediT Taxonomy)";
-        _lblTitle.Font = H2;
-        _lblTitle.ForeColor = Primary;
-        _lblTitle.AutoSize = true;
-        _lblTitle.Location = new Point(24, 20);
-
-        _lblSubtitle.Text = "Tự động trích xuất metadata từ Crossref qua mã DOI, phân vai trò đóng góp CRediT 14 tiêu chí và nộp thẩm định.";
-        _lblSubtitle.Font = Body;
-        _lblSubtitle.ForeColor = TextSecond;
-        _lblSubtitle.AutoSize = true;
-        _lblSubtitle.Location = new Point(24, 60);
-
-        _lblParam.Font = SmallBd;
-        _lblParam.ForeColor = Warning;
-        _lblParam.AutoSize = true;
-        _lblParam.Location = new Point(24, 100);
-        _lblParam.Text = "Chế độ: Soạn bài báo mới [Ctrl+N]";
-
-        _bannerCard.Controls.Add(_lblTitle);
-        _bannerCard.Controls.Add(_lblSubtitle);
-        _bannerCard.Controls.Add(_lblParam);
-
-        Controls.Add(_bannerCard);
+        BuildLayout();
+        WireEvents();
+        ApplyDraft();
     }
 
-    public virtual void OnNavigatedTo(object? parameter = null)
+    private void BuildLayout()
     {
-        if (parameter is string doi && !string.IsNullOrWhiteSpace(doi))
+        _actionBar.Dock = DockStyle.Bottom;
+        _scroll.Dock = DockStyle.Fill;
+
+        _scroll.Controls.Add(_dossier);
+        _scroll.Controls.Add(_credit);
+        _scroll.Controls.Add(_metadata);
+        _scroll.Controls.Add(_ingestion);
+        _scroll.Controls.Add(_status);
+        _scroll.Controls.Add(_header);
+
+        Controls.Add(_scroll);
+        Controls.Add(_actionBar);
+    }
+
+    private void WireEvents()
+    {
+        // ----- Header -----
+        _header.Hint += h => StatusHint?.Invoke(this, h);
+        _header.GuideClicked += () => StatusHint?.Invoke(this, "Cẩm nang kê khai QĐ 412: giờ NCKH = % đóng góp × 2.5 h, thưởng = % × 400.000đ");
+        _header.OpenDraftClicked += () => StatusHint?.Invoke(this, "3 bản nháp cục bộ: (1) Microgrid FLISR 10:28, (2) BESS Degradation 09:14, (3) PMU Telemetry Hôm qua");
+        _header.ResetClicked += () =>
         {
-            _lblParam.Text = $"Mã DOI / Dữ liệu khởi tạo nhận được: \"{doi}\"";
+            _draft = EditorDraftBuilder.BuildDefault();
+            ApplyDraft();
+            StatusHint?.Invoke(this, "Đã đặt lại biểu mẫu về bản nháp mẫu chuẩn (4 tác giả, 6 từ khóa, 3 minh chứng)");
+        };
+
+        // ----- Trạng thái -----
+        _status.Hint += h => StatusHint?.Invoke(this, h);
+
+        // ----- Section 1: Ingestion -----
+        _ingestion.Hint += h => StatusHint?.Invoke(this, h);
+        _ingestion.FetchDoiClicked += doi =>
+        {
+            // Mô phỏng Crossref fetch: hợp lệ → nạp metadata chuẩn từ builder
+            _draft = EditorDraftBuilder.BuildDefault();
+            _draft.Doi = doi;
+            _draft.Url = $"https://doi.org/{doi}";
+            _draft.DoiFetched = true;
+            ApplyDraft();
+            _ingestion.SetFetchResult(true,
+                $"Đã nạp 100% siêu dữ liệu thành công (0.42s)",
+                $"[✓ DOI Valid: {_draft.Journal}]");
+            StatusHint?.Invoke(this, $"Crossref 200 OK — đã nạp metadata cho DOI: {doi}");
+        };
+        _ingestion.ParseBibtexClicked += () =>
+        {
+            _draft = EditorDraftBuilder.ParseBibTeX(_ingestion.BibText);
+            ApplyDraft();
+            StatusHint?.Invoke(this, $"Bóc tách BibTeX thành công: {_draft.Authors.Count} tác giả, chia đều {100.0 / Math.Max(1, _draft.Authors.Count):0}%/người");
+        };
+        _ingestion.ChangeFileClicked += () =>
+        {
+            _ingestion.CyclePdfFile();
+            StatusHint?.Invoke(this, "Đã thay tệp PDF nguồn cho OCR Header Parser");
+        };
+        _ingestion.OcrPreviewClicked += () =>
+            StatusHint?.Invoke(this, "Xem trước OCR trang bìa: Tựa đề + Tác giả + Abstract + Funding Grant (độ tin cậy 98.2%)");
+
+        // ----- Section 2: Metadata -----
+        _metadata.Hint += h => StatusHint?.Invoke(this, h);
+        _metadata.DraftDirty += () => StatusHint?.Invoke(this, "Bản nháp có thay đổi — nhấn Ctrl+S để lưu Local Cache");
+
+        // ----- Section 3: CRediT -----
+        _credit.Hint += h => StatusHint?.Invoke(this, h);
+        _credit.RowMoveUp += i => SwapAuthors(i, i - 1);
+        _credit.RowMoveDown += i => SwapAuthors(i, i + 1);
+        _credit.RowDelete += i => RemoveAuthor(i);
+        _credit.RowEdit += i => StatusHint?.Invoke(this, $"Chỉnh sửa hồ sơ tác giả: {_draft.Authors[i].FullName}");
+        _credit.AddEpuClicked += () => AddAuthor(external: false);
+        _credit.AddExternalClicked += () => AddAuthor(external: true);
+        _credit.AutoCalcClicked += () =>
+        {
+            foreach (var a in _draft.Authors)
+            {
+                a.Hours = Math.Round(a.Percent * 2.5, 1);
+                a.Money = a.Percent * 400_000;
+            }
+            RefreshCredit();
+            StatusHint?.Invoke(this, "QĐ 412: giờ NCKH = % đóng góp × 2.5h — thưởng nghiệm thu = % × 400.000đ (tác giả ngoài không tính)");
+        };
+
+        // ----- Section 4: Dossier -----
+        _dossier.Hint += h => StatusHint?.Invoke(this, h);
+        _dossier.AddDocClicked += () =>
+        {
+            _draft.Attachments.Add(new AttachmentModel
+            {
+                Icon = IconKind.Draw,
+                FileName = "Funding_Grant_Declaration.pdf",
+                MetaLine = "0.9 MB • Cam kết kinh phí đề tài",
+                StatusLabel = "Tài liệu bổ sung",
+                StatusKind = ColorKind.Warning
+            });
+            _dossier.SetFiles(_draft.Attachments);
+            RecalcCompletion();
+            StatusHint?.Invoke(this, "Đã thêm tài liệu minh chứng thứ 4 — dung lượng còn lại 46MB/tệp");
+        };
+        _dossier.FileEyeClicked += i =>
+            StatusHint?.Invoke(this, $"Mở xem trước: {_draft.Attachments[i].FileName}");
+        _dossier.FileDownloadClicked += i =>
+            StatusHint?.Invoke(this, $"Đã tải xuống: {_draft.Attachments[i].FileName}");
+
+        // ----- Action bar -----
+        _actionBar.Hint += h => StatusHint?.Invoke(this, h);
+        _actionBar.CancelClicked += () => CancelRequested?.Invoke();
+        _actionBar.SaveClicked += SaveDraft;
+        _actionBar.PreviewClicked += () =>
+            StatusHint?.Invoke(this, "Xem trước hồ sơ dạng chỉ đọc — chuyển sang Hồ sơ chi tiết (Màn hình 4)");
+        _actionBar.SubmitClicked += Submit;
+
+        _scroll.Resize += (_, _) => Reflow();
+        Resize += (_, _) => Reflow();
+    }
+
+    /// <summary>Nội dung BibTeX người dùng đang dán (đọc từ vùng dán của Ingestion).</summary>
+    private string IngestionBibText() => _ingestion.BibText;
+
+    // ------------------------------------------------------------------
+    // Áp dụng / thu thập dữ liệu
+    // ------------------------------------------------------------------
+    private void ApplyDraft()
+    {
+        _metadata.ApplyModel(_draft);
+        _ingestion.DoiInput = _draft.Doi;
+        _credit.SetRows(_draft.Authors);
+        _dossier.SetFiles(_draft.Attachments);
+        RecalcCompletion();
+    }
+
+    private void RefreshCredit() => _credit.SetRows(_draft.Authors);
+
+    private void RecalcCompletion()
+    {
+        // Cụm 1: đã trích nạp DOI; cụm 2: metadata tối thiểu; cụm 3/4 do model tính
+        _draft.DoiFetched = !string.IsNullOrWhiteSpace(_draft.Doi);
+        _actionBar.SetCompletion(_draft.CompletionPercent, _draft.CompletedGroups);
+    }
+
+    // ------------------------------------------------------------------
+    // Thao tác bảng tác giả
+    // ------------------------------------------------------------------
+    private void SwapAuthors(int a, int b)
+    {
+        if (a < 0 || b < 0 || a >= _draft.Authors.Count || b >= _draft.Authors.Count) return;
+        (_draft.Authors[a], _draft.Authors[b]) = (_draft.Authors[b], _draft.Authors[a]);
+        RefreshCredit();
+    }
+
+    private void RemoveAuthor(int idx)
+    {
+        if (idx < 0 || idx >= _draft.Authors.Count) return;
+        if (idx == 0)
+        {
+            StatusHint?.Invoke(this, "First Author không thể gỡ — hãy chỉnh sửa hoặc thay thế");
+            return;
         }
-        else if (parameter is not null)
+        var removed = _draft.Authors[idx];
+        _draft.Authors.RemoveAt(idx);
+        RefreshCredit();
+        RecalcCompletion();
+        StatusHint?.Invoke(this, $"Đã gỡ \"{removed.FullName}\" — tổng tỷ lệ còn lại {_draft.TotalPercent:0.0}%");
+    }
+
+    private void AddAuthor(bool external)
+    {
+        // Giữ nguyên tổng 100%: giảm bớt phần trăm của tác giả có tỷ lệ cao nhất
+        var biggest = _draft.Authors.OrderByDescending(a => a.Percent).FirstOrDefault();
+        int take = external ? 5 : 10;
+        if (biggest is not null && biggest.Percent > take)
+            biggest.Percent -= take;
+        else if (biggest is not null)
+            take = Math.Max(1, (int)biggest.Percent / 2);
+
+        if (external)
         {
-            _lblParam.Text = $"Tham số điều hướng nhận được: {parameter}";
+            _draft.Authors.Add(new AuthorRowModel
+            {
+                FullName = "Dr. Emily Chen", Badge = "QUỐC TẾ", BadgeKind = ColorKind.Info,
+                IdLine = "Scopus ID: 57210483901",
+                Affiliation = "Massachusetts Institute of Technology, USA", AffiliationSub = "Khoa Điện - Điện tử",
+                CreditRoles = new System.Collections.Generic.List<string> { "Investigation" },
+                Percent = take, IsExternal = true
+            });
         }
         else
         {
-            _lblParam.Text = "Chế độ: Soạn bài báo mới [Ctrl+N]";
+            _draft.Authors.Add(new AuthorRowModel
+            {
+                FullName = "TS. Nguyễn Thị Minh",
+                IdLine = "ORCID: 0000-0003-2210-8845",
+                Affiliation = "Khoa Điện - Điện tử, EPU", StaffCode = "Mã CB: CB201755",
+                CreditRoles = new System.Collections.Generic.List<string> { "Investigation", "Data Curation" },
+                Percent = take, Hours = Math.Round(take * 2.5, 1), Money = take * 400_000
+            });
+        }
+        RefreshCredit();
+        RecalcCompletion();
+        StatusHint?.Invoke(this, external
+            ? $"Đã thêm tác giả ngoài trường (tỷ lệ {take}% — không tính giờ QĐ 412)"
+            : $"Đã thêm tác giả EPU (tỷ lệ {take}% ≈ {take * 2.5:0.0} giờ NCKH)");
+    }
+
+    // ------------------------------------------------------------------
+    // Hành động lưu / nộp
+    // ------------------------------------------------------------------
+    /// <summary>Lưu nháp vào Local Cache (Ctrl+S / nút Lưu nháp).</summary>
+    public void SaveDraft()
+    {
+        _metadata.CollectInto(_draft);
+        var now = DateTime.Now;
+        _draft.AutoSavedAt = now.ToString("HH:mm:ss");
+        _header.AutoSavedAt = _draft.AutoSavedAt;
+        _actionBar.DraftTime = now.ToString("HH:mm");
+        _header.Invalidate();
+        _actionBar.Invalidate();
+        RecalcCompletion();
+        StatusHint?.Invoke(this, $"Đã lưu nháp cục bộ lúc {_draft.AutoSavedAt} (SQLite/Offline Ready) — {_draft.Authors.Count} tác giả, {_draft.Keywords.Count} từ khóa");
+    }
+
+    /// <summary>Nộp thẩm định 2 cấp (Ctrl+Enter / nút đỏ).</summary>
+    public void Submit()
+    {
+        _metadata.CollectInto(_draft);
+        RecalcCompletion();
+        if (_draft.CompletedGroups < 4)
+        {
+            StatusHint?.Invoke(this, $"Chưa đủ điều kiện nộp: mới hoàn thành {_draft.CompletedGroups}/4 cụm bắt buộc (DOI, metadata, CRediT 100%, dossier)");
+            return;
+        }
+        if (Math.Abs(_draft.TotalPercent - 100.0) > 0.001)
+        {
+            StatusHint?.Invoke(this, $"Tỷ lệ CRediT = {_draft.TotalPercent:0.0}% ≠ 100% — hãy dùng \"Tự động tính theo QĐ 412\"");
+            return;
+        }
+        StatusHint?.Invoke(this, $"Đã nộp thẩm định 2 cấp: cấp Viện (ThS. Lê Thu Hà) → cấp Trường (PGS.TS. Trần Quốc Vượng) — hồ sơ {_draft.Doi}");
+    }
+
+    // ------------------------------------------------------------------
+    // Bố cục responsive
+    // ------------------------------------------------------------------
+    private void Reflow()
+    {
+        if (!_scroll.Visible || _scroll.ClientSize.Width <= 0) return;
+
+        int w = _scroll.ClientSize.Width;
+        int cw = Math.Max(1000, Math.Min(1480, w - 2 * ContentPad));
+        int x = ContentPad + Math.Max(0, (w - 2 * ContentPad - cw) / 2);
+        int y = 10;
+        int gap = 16;
+
+        _header.Location = new Point(x, y);
+        _header.Size = new Size(cw, _header.NeededHeight(cw));
+        y += _header.Height + gap;
+
+        _status.Location = new Point(x, y);
+        _status.Size = new Size(cw, _status.Height);
+        y += _status.Height + gap;
+
+        _ingestion.Location = new Point(x, y);
+        _ingestion.Reflow(cw);
+        y += _ingestion.Height + gap;
+
+        _metadata.Location = new Point(x, y);
+        _metadata.Reflow(cw);
+        y += _metadata.Height + gap;
+
+        _credit.Location = new Point(x, y);
+        _credit.Reflow(cw);
+        y += _credit.Height + gap;
+
+        _dossier.Location = new Point(x, y);
+        _dossier.Reflow(cw);
+        y += _dossier.Height + 20;
+    }
+
+    // ------------------------------------------------------------------
+    // INavigatable
+    // ------------------------------------------------------------------
+    public void OnNavigatedTo(object? parameter = null)
+    {
+        Reflow();
+        switch (parameter)
+        {
+            case string s when s.StartsWith("doi:", StringComparison.OrdinalIgnoreCase):
+                var doi = s[4..].Trim();
+                _ingestion.DoiInput = doi;
+                StatusHint?.Invoke(this, $"Đã điền sẵn mã DOI từ màn Tra cứu: {doi} — bấm \"Lấy dữ liệu\" để trích nạp");
+                break;
+            case "preview":
+                StatusHint?.Invoke(this, "Chế độ xem trước bản nháp — mọi thay đổi vẫn nằm trong Local Cache");
+                break;
+            default:
+                StatusHint?.Invoke(this, "Trình biên soạn Ấn phẩm thông minh (FR-PUB-01/07) — Ctrl+S lưu nháp, Ctrl+Enter nộp thẩm định");
+                break;
         }
     }
 
-    public virtual void OnNavigatedFrom()
+    public void OnNavigatedFrom()
     {
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-
-        var rect = new Rectangle(_bannerCard.Left - 1, _bannerCard.Top - 1, _bannerCard.Width + 1, _bannerCard.Height + 1);
-        Gfx.DrawRR(g, rect, RadiusCard, Border);
+        // Rời màn: tự động lưu nháp im lặng (mô phỏng auto-save Local Cache)
+        _metadata.CollectInto(_draft);
     }
 }

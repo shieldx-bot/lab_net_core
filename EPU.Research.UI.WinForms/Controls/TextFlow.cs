@@ -65,6 +65,22 @@ public static class TextFlow
     /// <summary>Chiều cao vùng chữ khi đã wrap: lines * lineHeight.</summary>
     public static int HeightOf(int lineCount, int lineHeight) => lineCount * lineHeight;
 
+    /// <summary>
+    /// Vẽ văn bản đơn sắc tự wrap trong hộp cho trước (mỗi dòng 17px) —
+    /// tiện cho các mô tả ngắn trong thẻ của Màn hình 5.
+    /// </summary>
+    public static void DrawSimple(Graphics g, string text, Font font, Color color, Rectangle box)
+    {
+        var lines = Wrap(g, text, font, box.Width);
+        int y = box.Y;
+        foreach (var line in lines)
+        {
+            if (y + 17 > box.Bottom) break;
+            Gfx.String(g, line, font, color, new Rectangle(box.X, y, box.Width, 17), StringAlignment.Near);
+            y += 17;
+        }
+    }
+
     // ----------------------------------------------------------------------
     // Rich text: hỗ trợ **đậm** (phần nhấn màu accent của thiết kế)
     // ----------------------------------------------------------------------

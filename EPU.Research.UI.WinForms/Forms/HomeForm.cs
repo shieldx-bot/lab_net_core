@@ -150,6 +150,20 @@ public class HomeForm : Form
                 e.SuppressKeyPress = true;
                 SwitchView(NavView.Editor);
             }
+            else if (e.Control && e.KeyCode == Keys.S && _currentView == NavView.Editor)
+            {
+                // Màn hình 5: Ctrl+S lưu nháp vào Local Cache
+                e.SuppressKeyPress = true;
+                if (_viewCache.TryGetValue(NavView.Editor, out var ed) && ed is PublicationEditorControl editor)
+                    editor.SaveDraft();
+            }
+            else if (e.Control && e.KeyCode == Keys.Enter && _currentView == NavView.Editor)
+            {
+                // Màn hình 5: Ctrl+Enter nộp thẩm định 2 cấp
+                e.SuppressKeyPress = true;
+                if (_viewCache.TryGetValue(NavView.Editor, out var ed2) && ed2 is PublicationEditorControl editor2)
+                    editor2.Submit();
+            }
             else if (e.KeyCode == Keys.F1)
             {
                 _status.SetHint("F1: Trợ giúp EPU Research Hub v1.0.0");
@@ -251,7 +265,7 @@ public class HomeForm : Form
         {
             NavView.Search => CreateSearchView(),
             NavView.Leaderboard => AppSession.GetService<RankingControl>() ?? new RankingControl(),
-            NavView.Editor => AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl(),
+            NavView.Editor => CreateEditorView(),
             NavView.Detail => CreateDetailView(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
         };
@@ -277,7 +291,17 @@ public class HomeForm : Form
         var detail = AppSession.GetService<PublicationDetailControl>() ?? new PublicationDetailControl();
         detail.StatusHint += (_, hint) => _status.SetHint(hint);
         detail.BackRequested += () => SwitchView(NavView.Search);
+        detail.EditRequested += () => SwitchView(NavView.Editor);
         return detail;
+    }
+
+    /// <summary>Tạo view Trình biên soạn ấn phẩm (Màn hình 5 — screen_05).</summary>
+    private PublicationEditorControl CreateEditorView()
+    {
+        var editor = AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl();
+        editor.StatusHint += (_, hint) => _status.SetHint(hint);
+        editor.CancelRequested += () => SwitchView(NavView.Search);
+        return editor;
     }
 
     private void SyncSideNavToActiveView()
@@ -301,7 +325,7 @@ public class HomeForm : Form
             NavView.Dashboard => "Trang chủ & Khám phá",
             NavView.Search => "Tra cứu NCKH chuyên sâu" + (parameter is string kw && !string.IsNullOrWhiteSpace(kw) ? $" (Từ khóa: \"{kw}\")" : ""),
             NavView.Leaderboard => "Bảng xếp hạng MCDA toàn trường",
-            NavView.Editor => "Thêm bài báo (Smart DOI)",
+            NavView.Editor => "Trình biên soạn Ấn phẩm thông minh (FR-PUB-01/07)",
             NavView.Detail => "Hồ sơ Ấn phẩm chi tiết (FR-PUB-05/06)",
             _ => "Sẵn sàng"
         };
