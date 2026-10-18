@@ -250,7 +250,9 @@ public class ResultsHeaderStripControl : UserControl
             "Mức độ liên quan (Relevance)",
             "Mới nhất trước (Năm giảm dần)",
             "Cũ nhất trước (Năm tăng dần)",
-            "Nhiều trích dẫn nhất (Citations)"
+            "Nhiều trích dẫn nhất (Citations)",
+            "Impact Factor (IF) cao nhất",
+            "Điểm MCDA bài báo cao nhất"
         });
         _cboSort.SelectedIndex = 0;
         _cboSort.SelectedIndexChanged += (s, e) =>
@@ -259,6 +261,9 @@ public class ResultsHeaderStripControl : UserControl
             {
                 1 => PublicationSortBy.YearDesc,
                 2 => PublicationSortBy.YearAsc,
+                3 => PublicationSortBy.CitationsDesc,
+                4 => PublicationSortBy.ImpactFactorDesc,
+                5 => PublicationSortBy.McdaDesc,
                 _ => PublicationSortBy.Relevance
             };
             SortChanged?.Invoke(this, sort);

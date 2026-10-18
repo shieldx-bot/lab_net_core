@@ -33,6 +33,12 @@ public class PublicationCardModel
     public string? MainAuthor { get; set; }
     public string? CorrespondingAuthor { get; set; }
 
+    // ----- Bổ sung khớp thiết kế screen_03 (enrich từ DemoPublicationStore) -----
+    public decimal? McdaScore { get; set; }    // "MCDA: 18.40 pt"
+    public bool Verified { get; set; }         // "✓ Đã xác thực P.QLKH"
+    public string? ProjectCode { get; set; }   // "Mã đề tài: EPU-2023-B20"
+    public string? Credit { get; set; }        // CRediT: Methodology, Software, Writing
+
     public static PublicationCardModel FromSummary(PublicationSummaryDto dto)
     {
         var model = new PublicationCardModel
@@ -59,6 +65,10 @@ public class PublicationCardModel
             model.ImpactFactor = rec.ImpactFactor;
             model.MainAuthor = rec.MainAuthor;
             model.CorrespondingAuthor = rec.CorrespondingAuthor;
+            model.McdaScore = rec.McdaScore;
+            model.Verified = rec.Verified;
+            model.ProjectCode = rec.ProjectCode;
+            model.Credit = rec.Credit;
         }
 
         return model;
@@ -80,11 +90,39 @@ public class PublicationCardControl : UserControl
     // Events
     public event EventHandler<Guid>? DetailRequested;
     public event EventHandler<string>? DoiClicked;
+    public event EventHandler? SelectionChanged;   // checkbox chọn hàng loạt (Màn hình 3)
+    public event EventHandler<Guid>? StarToggled;  // đánh dấu ★ quan tâm
 
     // Action Buttons
     private readonly FlatButton _btnDetail = new();
     private readonly FlatButton _btnApa = new();
     private readonly FlatButton _btnBibtex = new();
+    private readonly FlatButton _btnDownload = new();
+    private readonly FlatButton _btnStar = new();
+
+    // ----- Trạng thái chọn hàng loạt + hover ô tích -----
+    private bool _selected;
+    private bool _chkHovered;
+    private bool _starred;
+
+    /// <summary>Trạng thái chọn (checkbox góc trái card) — dùng cho thanh tác vụ hàng loạt.</summary>
+    public bool Selected
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value) return;
+            _selected = value;
+            Invalidate();
+        }
+    }
+
+    public bool Starred => _starred;
+
+    /// <summary>Khóa chính của ấn phẩm đang hiển thị (dùng cho bulk export).</summary>
+    public Guid PubId => _item.PubId;
+
+    private Rectangle CheckboxRect => new(18, 13, 16, 16);
 
     public PublicationCardControl()
     {
@@ -146,9 +184,36 @@ public class PublicationCardControl : UserControl
         _btnBibtex.Radius = 6;
         _btnBibtex.Clicked += (s, e) => CopyCitation(FormatBibTeX(), _btnBibtex, "BibTeX");
 
+        // ----- Nút icon-only: tải BibTeX + đánh dấu ★ (khớp hàng nút của thiết kế) -----
+        _btnDownload.Icon = IconId.Download;
+        _btnDownload.Size = new Size(34, 28);
+        _btnDownload.Fill = Card;
+        _btnDownload.TextColor = TextSecond;
+        _btnDownload.BorderColor = Border;
+        _btnDownload.Radius = 6;
+        _btnDownload.Clicked += (s, e) => CopyCitation(FormatBibTeX(), _btnDownload, "↓");
+
+        _btnStar.Icon = IconId.Star;
+        _btnStar.Size = new Size(34, 28);
+        _btnStar.Fill = Card;
+        _btnStar.TextColor = TextSecond;
+        _btnStar.BorderColor = Border;
+        _btnStar.Radius = 6;
+        _btnStar.Clicked += (s, e) =>
+        {
+            _starred = !_starred;
+            _btnStar.TextColor = _starred ? Gold : TextSecond;
+            _btnStar.Fill = _starred ? GoldTint : Card;
+            _btnStar.BorderColor = _starred ? Gold : Border;
+            _btnStar.Invalidate();
+            StarToggled?.Invoke(this, _item.PubId);
+        };
+
         Controls.Add(_btnDetail);
         Controls.Add(_btnApa);
         Controls.Add(_btnBibtex);
+        Controls.Add(_btnDownload);
+        Controls.Add(_btnStar);
     }
 
     public void Bind(PublicationCardModel item)
@@ -164,9 +229,11 @@ public class PublicationCardControl : UserControl
         int y = Height - 36;
         int right = Width - 16;
 
-        _btnDetail.Location = new Point(right - _btnDetail.Width, y);
-        _btnApa.Location = new Point(_btnDetail.Left - _btnApa.Width - 6, y);
-        _btnBibtex.Location = new Point(_btnApa.Left - _btnBibtex.Width - 6, y);
+        _btnStar.Location = new Point(right - _btnStar.Width, y);
+        _btnDownload.Location = new Point(_btnStar.Left - _btnDownload.Width - 4, y);
+        _btnBibtex.Location = new Point(_btnDownload.Left - _btnBibtex.Width - 6, y);
+        _btnApa.Location = new Point(_btnBibtex.Left - _btnApa.Width - 6, y);
+        _btnDetail.Location = new Point(_btnApa.Left - _btnDetail.Width - 6, y);
     }
 
     public Color GetQuartileColor() => _item.VenueQuartile switch
@@ -201,13 +268,24 @@ public class PublicationCardControl : UserControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        bool inChk = CheckboxRect.Contains(e.Location);
+        if (inChk != _chkHovered)
+        {
+            _chkHovered = inChk;
+            Invalidate(CheckboxRect);
+        }
+
         var titleRect = GetTitleRectangle();
         bool hovered = titleRect.Contains(e.Location);
         if (hovered != _isTitleHovered)
         {
             _isTitleHovered = hovered;
-            Cursor = _isTitleHovered ? Cursors.Hand : Cursors.Default;
+            Cursor = _isTitleHovered || inChk ? Cursors.Hand : Cursors.Default;
             Invalidate(titleRect);
+        }
+        else if (inChk)
+        {
+            Cursor = Cursors.Hand;
         }
 
         var doiRect = GetDoiRectangle();
@@ -226,12 +304,23 @@ public class PublicationCardControl : UserControl
             Cursor = Cursors.Default;
             Invalidate(GetTitleRectangle());
         }
+        if (_chkHovered)
+        {
+            _chkHovered = false;
+            Invalidate(CheckboxRect);
+        }
     }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        if (GetTitleRectangle().Contains(e.Location))
+        if (CheckboxRect.Contains(e.Location))
+        {
+            _selected = !_selected;
+            Invalidate();
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+        else if (GetTitleRectangle().Contains(e.Location))
         {
             DetailRequested?.Invoke(this, _item.PubId);
         }
@@ -262,9 +351,10 @@ public class PublicationCardControl : UserControl
 
         var bounds = new Rectangle(0, 0, Width - 1, Height - 1);
 
-        // 1. Draw Card Background & Rounded Border
-        Gfx.FillRR(g, bounds, RadiusCard, Card);
-        Gfx.DrawRR(g, bounds, RadiusCard, Border);
+        // 1. Draw Card Background & Rounded Border (tint InfoTint khi được chọn)
+        var fill = _selected ? Blend(Card, Info, 0.07f) : Card;
+        Gfx.FillRR(g, bounds, RadiusCard, fill);
+        Gfx.DrawRR(g, bounds, RadiusCard, _selected ? Primary : Border);
 
         // 2. Left Accent Border (Quartile indicator 4px wide)
         Color qColor = GetQuartileColor();
@@ -281,8 +371,19 @@ public class PublicationCardControl : UserControl
             g.FillRectangle(accentBrush, 0, rad, 4, Height - rad * 2);
         }
 
-        // 3. Top Metadata Badges (Y = 12)
-        int curX = 18;
+        // 3. Checkbox chọn hàng loạt (góc trái — thiết kế screen_03)
+        var chk = CheckboxRect;
+        Gfx.FillRR(g, chk, 4, _selected ? Primary : (_chkHovered ? SurfaceAlt : Card));
+        Gfx.DrawRR(g, chk, 4, _selected ? Primary : (_chkHovered ? PrimaryCont : BorderStrong));
+        if (_selected)
+        {
+            using var tick = new Pen(Color.White, 1.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawLine(tick, chk.X + 4, chk.Y + 8, chk.X + 7, chk.Y + 11);
+            g.DrawLine(tick, chk.X + 7, chk.Y + 11, chk.X + 12, chk.Y + 5);
+        }
+
+        // 4. Top Metadata Badges (Y = 12)
+        int curX = 44;
         int badgeY = 12;
 
         // Quartile Badge
@@ -321,6 +422,17 @@ public class PublicationCardControl : UserControl
             curX += ifW + 6;
         }
 
+        // MCDA score pill (thiết kế screen_03: "MCDA: 18.40 pt")
+        if (_item.McdaScore.HasValue)
+        {
+            string mcdaText = $"MCDA: {_item.McdaScore.Value:0.00} pt";
+            int mcdaW = (int)Gfx.Measure(g, mcdaText, SmallBd).Width + 10;
+            var mcdaRect = new Rectangle(curX, badgeY, mcdaW, 20);
+            Gfx.FillRR(g, mcdaRect, 4, InfoTint);
+            Gfx.String(g, mcdaText, SmallBd, Info, mcdaRect, StringAlignment.Center);
+            curX += mcdaW + 6;
+        }
+
         // Affiliation department (Right-aligned)
         if (!string.IsNullOrEmpty(_item.DepartmentName))
         {
@@ -352,6 +464,8 @@ public class PublicationCardControl : UserControl
         if (!string.IsNullOrEmpty(_item.Pages)) volIssue += $"Tr: {_item.Pages}";
 
         string bibLine = $"{venue}  •  Năm: {_item.PublicationYear}  {(string.IsNullOrEmpty(volIssue) ? "" : "•  " + volIssue)}";
+        if (!string.IsNullOrWhiteSpace(_item.ProjectCode)) bibLine += $"  •  Mã đề tài: {_item.ProjectCode}";
+        if (!string.IsNullOrWhiteSpace(_item.Credit)) bibLine += $"  •  CRediT: {_item.Credit}";
         var bibRect = new Rectangle(18, bibY, Width - 36, 18);
         Gfx.String(g, bibLine, Small, TextSecond, bibRect, StringAlignment.Near);
 
@@ -389,14 +503,16 @@ public class PublicationCardControl : UserControl
         Gfx.String(g, "|", Small, TextMuted, new Rectangle(fX, footY, 10, 30), StringAlignment.Center);
         fX += 14;
 
-        // Approval Status
-        var (statusText, statusColor) = _item.Status switch
-        {
-            PublicationStatus.Published => ("✓ Đã phê duyệt (P.QLKH)", Success),
-            PublicationStatus.Pending => ("⏳ Chờ thẩm định", Warning),
-            PublicationStatus.Rejected => ("✗ Bị từ chối", Error),
-            _ => ("Đã lưu", TextMuted)
-        };
+        // Approval Status (khớp thiết kế: "✓ Đã xác thực P.QLKH" cho bản ghi đã thẩm định)
+        var (statusText, statusColor) = _item.Verified
+            ? ("✓ Đã xác thực P.QLKH", Success)
+            : _item.Status switch
+            {
+                PublicationStatus.Published => ("✓ Đã phê duyệt (P.QLKH)", Success),
+                PublicationStatus.Pending => ("⏳ Chờ thẩm định", Warning),
+                PublicationStatus.Rejected => ("✗ Bị từ chối", Error),
+                _ => ("Đã lưu", TextMuted)
+            };
         int statW = (int)Gfx.Measure(g, statusText, SmallBd).Width + 12;
         Gfx.String(g, statusText, SmallBd, statusColor, new Rectangle(fX, footY, statW, 30), StringAlignment.Near);
     }

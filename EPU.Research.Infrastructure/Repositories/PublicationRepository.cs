@@ -309,6 +309,11 @@ public sealed class PublicationRepository : IPublicationRepository
         {
             PublicationSortBy.YearDesc => "publication_year DESC, created_at DESC",
             PublicationSortBy.YearAsc => "publication_year ASC, created_at DESC",
+            PublicationSortBy.CitationsDesc => "citation_count DESC, publication_year DESC",
+            PublicationSortBy.ImpactFactorDesc => "impact_factor DESC, citation_count DESC, publication_year DESC",
+            // MCDA bài báo chưa lưu tại CSDL — xấp xỉ bằng quartile + trích dẫn (whitelist an toàn SQL injection)
+            PublicationSortBy.McdaDesc => "CASE venue_quartile WHEN 'Q1' THEN 1 WHEN 'Q2' THEN 2 WHEN 'Q3' THEN 3 WHEN 'Q4' THEN 4 ELSE 5 END ASC, " +
+                 "citation_count DESC, publication_year DESC",
             _ => "CASE venue_quartile WHEN 'Q1' THEN 1 WHEN 'Q2' THEN 2 WHEN 'Q3' THEN 3 WHEN 'Q4' THEN 4 ELSE 5 END ASC, " +
                  "citation_count DESC, publication_year DESC" // relevance: Q1 → Q4 rồi trích dẫn giảm dần
         };

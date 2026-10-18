@@ -247,7 +247,7 @@ public class HomeForm : Form
 
         Control newView = view switch
         {
-            NavView.Search => AppSession.GetService<PublicationSearchControl>() ?? new PublicationSearchControl(),
+            NavView.Search => CreateSearchView(),
             NavView.Leaderboard => AppSession.GetService<RankingControl>() ?? new RankingControl(),
             NavView.Editor => AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
@@ -256,6 +256,14 @@ public class HomeForm : Form
         newView.Dock = DockStyle.Fill;
         _viewCache[view] = newView;
         return newView;
+    }
+
+    /// <summary>Tạo view Tra cứu và nối sự kiện gợi ý trạng thái xuống StatusBar.</summary>
+    private PublicationSearchControl CreateSearchView()
+    {
+        var search = AppSession.GetService<PublicationSearchControl>() ?? new PublicationSearchControl();
+        search.StatusHint += (_, hint) => _status.SetHint(hint);
+        return search;
     }
 
     private void SyncSideNavToActiveView()

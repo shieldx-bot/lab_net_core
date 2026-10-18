@@ -19,7 +19,11 @@ public sealed record DemoPublicationRecord(
     string? Department = null,
     decimal? ImpactFactor = null,
     string? MainAuthor = null,
-    string? CorrespondingAuthor = null);
+    string? CorrespondingAuthor = null,
+    decimal? McdaScore = null,      // điểm MCDA mô phỏng cho card (Màn hình 3)
+    bool Verified = false,          // "✓ Đã xác thực P.QLKH"
+    string? ProjectCode = null,     // "Mã đề tài: EPU-2023-B20"
+    string? Credit = null);         // CRediT taxonomy
 
 /// <summary>
 /// High-fidelity offline and demo publication repository.
@@ -36,69 +40,73 @@ public static class DemoPublicationStore
 
     private static void SeedRecords()
     {
-        // 1. From DemoHomeData Item 1: Q1 Scopus
+        // 1. Khớp thiết kế screen_03 — card 1: Q1 - Top 5%, IF 4.8, MCDA 18.40 pt
         Records.Add(new(
             new PublicationSummaryDto(
                 PubId: Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                Title: "Deep Learning Framework for Power Grid Fault Diagnosis and Self-Healing Control",
+                Title: "Deep Learning Framework for Power Grid Fault Diagnosis and Autonomous Self-Healing",
                 PubType: PublicationType.JournalArticle,
                 VenueName: "IEEE Transactions on Power Delivery",
                 VenueQuartile: VenueQuartile.Q1,
                 PublicationYear: 2025,
                 CitationCount: 28,
                 Status: PublicationStatus.Published,
-                AuthorsBrief: "PGS.TS. Nguyễn Văn A [Chính] • ThS. Trần Văn B (Corresponding)"),
+                AuthorsBrief: "PGS.TS. Nguyễn Văn A [Chính] • ThS. Trần Văn B • David Miller (Corresponding)"),
             Volume: "40", Issue: "2", Pages: "112–125", Doi: "10.1109/TPWRD.2025.109283",
-            Department: "Khoa Hệ thống điện", ImpactFactor: 4.8m,
-            MainAuthor: "PGS.TS. Nguyễn Văn A", CorrespondingAuthor: "ThS. Trần Văn B"));
+            Department: "Khoa Công nghệ thông tin", ImpactFactor: 4.8m,
+            MainAuthor: "PGS.TS. Nguyễn Văn A", CorrespondingAuthor: "David Miller",
+            McdaScore: 18.40m, Verified: true, Credit: "Methodology, Software, Writing"));
 
-        // 2. From DemoHomeData Item 2: Q2 Scopus
+        // 2. Khớp thiết kế screen_03 — card 2: Q2, IF 3.2, MCDA 14.50 pt, mã đề tài EPU-2023-B20
         Records.Add(new(
             new PublicationSummaryDto(
                 PubId: Guid.Parse("22222222-2222-2222-2222-222222222222"),
-                Title: "Nghiên cứu tối ưu hóa điều độ nguồn năng lượng tái tạo phân tán trong lưới điện microgrid EPU",
+                Title: "Nghiên cứu tối ưu hóa điều độ nguồn năng lượng tái tạo phân tán trong lưới điện Microgrid tích hợp hệ thống pin lưu trữ BESS",
                 PubType: PublicationType.JournalArticle,
-                VenueName: "EPU Journal of Energy Science",
+                VenueName: "EPU Journal of Energy Science and Technology",
                 VenueQuartile: VenueQuartile.Q2,
                 PublicationYear: 2024,
-                CitationCount: 8,
+                CitationCount: 9,
                 Status: PublicationStatus.Published,
-                AuthorsBrief: "TS. Lê Thị C [Chính] • PGS.TS. Hoàng Văn D (Corresponding)"),
-            Volume: "18", Issue: "1", Pages: "45–56", Doi: "10.5678/epu.jet.2024.019",
-            Department: "Khoa Năng lượng", ImpactFactor: 2.1m,
-            MainAuthor: "TS. Lê Thị C", CorrespondingAuthor: "PGS.TS. Hoàng Văn D"));
+                AuthorsBrief: "TS. Lê Thị C [Chính] • PGS.TS. Hoàng Văn D* (Corresponding) • ThS. Vũ Văn H"),
+            Volume: "18", Issue: null, Pages: "45–58", Doi: "10.5678/epu.jet.2024.019",
+            Department: "Khoa Hệ thống điện", ImpactFactor: 3.2m,
+            MainAuthor: "TS. Lê Thị C", CorrespondingAuthor: "PGS.TS. Hoàng Văn D",
+            McdaScore: 14.50m, Verified: false, ProjectCode: "EPU-2023-B20"));
 
-        // 3. From DemoHomeData Item 3: Q1 Top 5% ISI
+        // 3. Khớp thiết kế screen_03 — card 3: Q1 - Rank #1, Top 5% tạp chí Năng lượng, IF 11.2
         Records.Add(new(
             new PublicationSummaryDto(
                 PubId: Guid.Parse("33333333-3333-3333-3333-333333333333"),
-                Title: "Advanced Battery Thermal Management System for Fast-Charging Electric Vehicles",
+                Title: "Physics-Informed Neural Networks for Real-Time State Estimation in Power Distribution Systems with High PV Penetration",
                 PubType: PublicationType.JournalArticle,
                 VenueName: "Applied Energy (Elsevier)",
                 VenueQuartile: VenueQuartile.Q1,
                 PublicationYear: 2025,
-                CitationCount: 15,
+                CitationCount: 18,
                 Status: PublicationStatus.Published,
-                AuthorsBrief: "TS. Phạm Minh E [Chính] • SV. Đinh Thị F"),
-            Volume: "350", Issue: "Part A", Pages: "122819", Doi: "10.1016/j.apenergy.2024.122819",
-            Department: "Khoa Kỹ thuật cơ khí", ImpactFactor: 11.2m,
-            MainAuthor: "TS. Phạm Minh E", CorrespondingAuthor: null));
+                AuthorsBrief: "TS. Trần Minh Tuấn [Chính] • PGS.TS. Nguyễn Văn A • Kenji Sato (Tokyo Institute of Technology)"),
+            Volume: "ISSN 0306-2619", Issue: null, Pages: "Open Access: Green", Doi: "10.1016/j.apenergy.2025.114520",
+            Department: "Khoa Năng lượng", ImpactFactor: 11.2m,
+            MainAuthor: "TS. Trần Minh Tuấn", CorrespondingAuthor: "PGS.TS. Nguyễn Văn A",
+            McdaScore: 22.75m, Verified: true));
 
-        // 4. From DemoHomeData Item 4: Q2 Conference
+        // 4. Khớp thiết kế screen_03 — card 4: Q3 Scopus, IF 1.9 (IEEE Access)
         Records.Add(new(
             new PublicationSummaryDto(
                 PubId: Guid.Parse("44444444-4444-4444-4444-444444444444"),
-                Title: "IoT-based Remote Monitoring System for High-Voltage Transformer Stations",
-                PubType: PublicationType.ConferencePaper,
-                VenueName: "IEEE ICEMS 2024",
-                VenueQuartile: VenueQuartile.Q2,
+                Title: "Smart IoT Gateway and Edge Computing Architecture for Unmanned 110kV Substation Condition Monitoring",
+                PubType: PublicationType.JournalArticle,
+                VenueName: "IEEE Access",
+                VenueQuartile: VenueQuartile.Q3,
                 PublicationYear: 2024,
-                CitationCount: 4,
+                CitationCount: 6,
                 Status: PublicationStatus.Published,
-                AuthorsBrief: "SV. Đỗ Quang G [Chính] • TS. Nguyễn Văn A (Corresponding)"),
-            Volume: "1", Issue: "4", Pages: "201–206", Doi: "10.1109/ICEMS.2024.89123",
-            Department: "Khoa Công nghệ thông tin", ImpactFactor: null,
-            MainAuthor: "SV. Đỗ Quang G", CorrespondingAuthor: "TS. Nguyễn Văn A"));
+                AuthorsBrief: "Đỗ Quang G [Chính] • TS. Phạm Văn K (Khoa CNTT - EPU)"),
+            Volume: "12", Issue: null, Pages: "8832–8845", Doi: "10.1109/ACCESS.2024.3382901",
+            Department: "Khoa Công nghệ thông tin", ImpactFactor: 1.9m,
+            MainAuthor: "Đỗ Quang G", CorrespondingAuthor: "TS. Phạm Văn K",
+            McdaScore: 6.80m, Verified: false));
 
         // 5. Q3 Scopus Journal
         Records.Add(new(
@@ -243,6 +251,106 @@ public static class DemoPublicationStore
             Volume: "Số chuyên đề", Issue: "3", Pages: "12–19", Doi: null,
             Department: "Khoa Năng lượng", ImpactFactor: null,
             MainAuthor: "SV. Nguyễn Quỳnh Nga", CorrespondingAuthor: "TS. Lê Thị C"));
+
+        GenerateSyntheticRecords();
+    }
+
+    /// <summary>
+    /// Sinh thêm 47 bản ghi mô phỏng (tổng 60) — dữ liệu xác định (seed cố định) để
+    /// phân trang 3 trang @20 dòng như thiết kế, đủ mọi quartile/năm/đơn vị/loại ấn phẩm.
+    /// </summary>
+    private static void GenerateSyntheticRecords()
+    {
+        string[] enTitles =
+        {
+            "Reinforcement Learning-Based Voltage Control in Distribution Networks with Distributed Energy Resources",
+            "Federated Edge Intelligence for Privacy-Preserving Load Forecasting in Smart Grids",
+            "Digital Twin Framework for Predictive Maintenance of High-Voltage Circuit Breakers",
+            "Multi-Objective Optimization of Hybrid Solar-Wire-Diesel Microgrids Using NSGA-III",
+            "Wide-Area Monitoring Systems for Inter-Area Oscillation Damping in Interconnected Power Systems",
+            "Explainable AI Models for Dynamic Line Rating under Extreme Weather Conditions",
+            "Cybersecurity Threat Landscape and Defense Strategies for Substation Automation Systems",
+            "Carbon-Aware Scheduling of Flexible Loads in Industrial Parks with Rooftop Photovoltaics"
+        };
+        string[] viTitles =
+        {
+            "Ứng dụng mạng nơ-ron đồ thị dự báo công suất điện gió ngoài khơi near-real-time",
+            "Hoàn thiện khung pháp lý cho mô hình điện toán đám mây trong ngành điện Việt Nam",
+            "Đánh giá vòng đời kinh tế - kỹ thuật của hệ thống lưu trữ pin cho trạm biến áp trung thế",
+            "Giải pháp giảm tổn thất kỹ thuật trên lưới phân phối nông thôn sử dụng tối ưu hóa lồi",
+            "Mô hình hợp tác công - tư trong phát triển hạ tầng trạm sạc xe điện đô thị",
+            "Nâng cao ổn định tần số hệ thống điện khi tích hợp đại trà năng lượng tái tạo biến động"
+        };
+        string[] venues =
+        {
+            "IEEE Transactions on Power Systems", "Applied Energy (Elsevier)", "Energy Conversion and Management",
+            "International Journal of Electrical Power & Energy Systems", "IEEE Access", "Energies (MDPI)",
+            "EPU Journal of Energy Science and Technology", "Sustainable Energy Grids & Networks",
+            "Electric Power Systems Research", "Renewable Energy (Elsevier)"
+        };
+        string[] depts =
+        {
+            "Khoa Công nghệ thông tin", "Khoa Hệ thống điện", "Khoa Năng lượng",
+            "Khoa Quản trị Kinh doanh", "Khoa Điện tử - Viễn thông", "Khoa Tự động hóa", "Khoa Kỹ thuật cơ khí"
+        };
+        string[] authors =
+        {
+            "PGS.TS. Nguyễn Văn A", "TS. Lê Thị C", "PGS.TS. Hoàng Văn D", "TS. Phạm Minh E",
+            "ThS. Trần Văn B", "ThS. Vũ Hồng H", "TS. Trần Minh Tuấn", "SV. Đỗ Quang G",
+            "PGS.TS. Lê Quốc Hưng", "TS. Phạm Văn K"
+        };
+        var types = new[]
+        {
+            PublicationType.JournalArticle, PublicationType.JournalArticle, PublicationType.JournalArticle,
+            PublicationType.ConferencePaper, PublicationType.BookChapter, PublicationType.TechnicalReport
+        };
+        var quartiles = new[] { VenueQuartile.Q1, VenueQuartile.Q2, VenueQuartile.Q3, VenueQuartile.Q4, VenueQuartile.NA };
+
+        var rng = new Random(20242026); // seed cố định — dữ liệu xác định giữa các lần chạy/test
+        for (int i = 0; i < 47; i++)
+        {
+            var type = types[rng.Next(types.Length)];
+            var quartile = type == PublicationType.JournalArticle
+                ? quartiles[rng.Next(4)]
+                : (rng.Next(3) == 0 ? VenueQuartile.NA : quartiles[rng.Next(4)]);
+            int year = 2020 + rng.Next(7);
+            int citations = (int)Math.Pow(rng.Next(0, 12), 2) + rng.Next(0, 9);
+            decimal? if5 = quartile switch
+            {
+                VenueQuartile.Q1 => Math.Round(6m + (decimal)rng.NextDouble() * 9m, 1),
+                VenueQuartile.Q2 => Math.Round(2.5m + (decimal)rng.NextDouble() * 3m, 1),
+                VenueQuartile.Q3 => Math.Round(1.2m + (decimal)rng.NextDouble() * 1.5m, 1),
+                VenueQuartile.Q4 => (decimal)Math.Round(rng.NextDouble() * 0.9, 1),
+                _ => null
+            };
+            string main = authors[rng.Next(authors.Length)];
+            string co = authors[rng.Next(authors.Length)];
+            string title = (rng.Next(2) == 0 ? enTitles[rng.Next(enTitles.Length)] : viTitles[rng.Next(viTitles.Length)])
+                         + $" — Phase {i + 2}";
+            decimal mcda = Math.Round((if5 ?? 0.8m) * 1.6m + citations * 0.06m + (int)quartile * -0.5m + 4m, 2);
+
+            Records.Add(new(
+                new PublicationSummaryDto(
+                    PubId: Guid.Parse($"e2000000-0000-0000-0000-{(i + 1):D12}"),
+                    Title: title,
+                    PubType: type,
+                    VenueName: venues[rng.Next(venues.Length)],
+                    VenueQuartile: quartile,
+                    PublicationYear: year,
+                    CitationCount: citations,
+                    Status: PublicationStatus.Published,
+                    AuthorsBrief: $"{main} [Chính] • {co}"),
+                Volume: $"{10 + rng.Next(40)}",
+                Issue: rng.Next(2) == 0 ? $"{1 + rng.Next(4)}" : null,
+                Pages: $"{100 + rng.Next(800)}–{100 + rng.Next(800) + 12}",
+                Doi: rng.Next(4) == 0 ? null : $"10.9000/epu.d{i + 1:0000}",
+                Department: depts[rng.Next(depts.Length)],
+                ImpactFactor: if5,
+                MainAuthor: main,
+                CorrespondingAuthor: rng.Next(2) == 0 ? co : null,
+                McdaScore: mcda,
+                Verified: rng.Next(3) != 0));
+        }
     }
 
     /// <summary>
@@ -329,6 +437,12 @@ public static class DemoPublicationStore
                                                .ThenByDescending(r => r.Summary.CitationCount),
             PublicationSortBy.YearAsc => query.OrderBy(r => r.Summary.PublicationYear)
                                               .ThenByDescending(r => r.Summary.CitationCount),
+            PublicationSortBy.CitationsDesc => query.OrderByDescending(r => r.Summary.CitationCount)
+                                                     .ThenByDescending(r => r.Summary.PublicationYear),
+            PublicationSortBy.ImpactFactorDesc => query.OrderByDescending(r => r.ImpactFactor ?? 0m)
+                                                        .ThenByDescending(r => r.Summary.CitationCount),
+            PublicationSortBy.McdaDesc => query.OrderByDescending(r => r.McdaScore ?? EstimateMcda(r))
+                                                .ThenByDescending(r => r.Summary.CitationCount),
             _ => query.OrderBy(r => GetQuartileRank(r.Summary.VenueQuartile))
                       .ThenByDescending(r => r.Summary.CitationCount)
                       .ThenByDescending(r => r.Summary.PublicationYear)
@@ -361,4 +475,9 @@ public static class DemoPublicationStore
         VenueQuartile.Q4 => 4,
         _ => 5
     };
+
+    /// <summary>Ước tính MCDA khi bản ghi không có sẵn điểm (cùng công thức với bộ sinh dữ liệu).</summary>
+    private static decimal EstimateMcda(DemoPublicationRecord r)
+        => Math.Round((r.ImpactFactor ?? 0.8m) * 1.6m + r.Summary.CitationCount * 0.06m
+                      + (int)(r.Summary.VenueQuartile ?? VenueQuartile.NA) * -0.5m + 4m, 2);
 }

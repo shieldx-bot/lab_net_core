@@ -65,5 +65,14 @@ public enum PublicationSortBy
     YearDesc = 1,
 
     /// <summary>Năm xuất bản tăng dần.</summary>
-    YearAsc = 2
+    YearAsc = 2,
+
+    /// <summary>Số trích dẫn giảm dần — "Nhiều trích dẫn nhất" (FR-PUB-08).</summary>
+    CitationsDesc = 3,
+
+    /// <summary>Impact Factor giảm dần — "IF cao nhất".</summary>
+    ImpactFactorDesc = 4,
+
+    /// <summary>Điểm MCDA ước tính của bài báo giảm dần (quartile + IF + trích dẫn).</summary>
+    McdaDesc = 5
 }

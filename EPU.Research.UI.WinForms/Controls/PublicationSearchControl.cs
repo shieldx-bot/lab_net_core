@@ -21,17 +21,27 @@ namespace EPU.Research.UI.WinForms.Controls;
 /// </summary>
 public class PublicationSearchControl : UserControl, INavigatable
 {
+    // Page header (breadcrumb + tiêu đề + nút xuất — khớp thiết kế screen_03)
+    private readonly SearchHeaderBlock _pageHeader = new();
+
     // Left 280px Filter Rail
     private readonly FacetedFilterRail _filterRail = new();
 
     // Right Fluid Results Canvas Controls
     private readonly Panel _pnlResultsCanvas = new();
     private readonly ResultsHeaderStripControl _headerStrip = new();
+    private readonly BulkActionBar _bulkBar = new();
     private readonly PaginationStripControl _paginationStrip = new();
     private readonly Panel _scrollContainer = new();
     private readonly EmptyResultsControl _emptyControl = new();
     private readonly LoadingSkeletonControl _loadingControl = new();
     private readonly Label _lblParam = new();
+
+    // ----- Chọn hàng loạt (bulk selection) ----- 
+    private readonly HashSet<Guid> _selectedIds = new();
+
+    /// <summary>Sự kiện gợi ý trạng thái cho StatusBar của HomeForm.</summary>
+    public event EventHandler<string>? StatusHint;
 
     // Query & State Management
     private CancellationTokenSource? _searchCts;
@@ -49,6 +59,9 @@ public class PublicationSearchControl : UserControl, INavigatable
     public int PageSize => _pageSize;
     public int TotalCount => _totalCount;
     public bool IsLoading => _isLoading;
+
+    /// <summary>Các ấn phẩm đang được tích chọn trên trang hiện tại (thanh tác vụ hàng loạt).</summary>
+    public IReadOnlyCollection<Guid> SelectedIds => _selectedIds;
     private readonly IPublicationService? _publicationService;
 
     public PublicationSearchControl(IPublicationService? publicationService = null)
@@ -66,11 +79,20 @@ public class PublicationSearchControl : UserControl, INavigatable
     {
         SuspendLayout();
 
+        // 0. Page header (breadcrumb + tiêu đề + xuất Excel/BibTeX/làm mới)
+        _pageHeader.ExportExcelRequested += (_, _) => StatusHint?.Invoke(this,
+            "Xuất Excel (.xlsx) toàn bộ kết quả lọc — FR-REPORT-02 (đang phát triển theo lộ trình)");
+        _pageHeader.ExportBibtexRequested += (_, _) => ExportBibtexBulk();
+        _pageHeader.RefreshRequested += (_, _) =>
+        {
+            StatusHint?.Invoke(this, "Đã yêu cầu làm mới kết quả tra cứu...");
+            _ = ExecuteSearchAsync(_currentPage);
+        };
+
         // 1. Left Rail (Width 280px, Dock Left)
         _filterRail.Dock = DockStyle.Left;
         _filterRail.FilterApplied += (criteria) => _ = ExecuteSearchAsync(1);
         _filterRail.FilterReset += () => _ = ExecuteSearchAsync(1);
-        Controls.Add(_filterRail);
 
         // 2. Right Canvas (Dock Fill)
         _pnlResultsCanvas.Dock = DockStyle.Fill;
@@ -85,6 +107,14 @@ public class PublicationSearchControl : UserControl, INavigatable
         _headerStrip.ResetFiltersRequested += (s, e) => _filterRail.ResetDefaults();
         _headerStrip.ChipDismissed += (s, tag) => _filterRail.RemoveFacet(tag);
         _pnlResultsCanvas.Controls.Add(_headerStrip);
+
+        // Bulk action bar (Dock Top — nằm dưới header strip, ẩn khi chưa chọn)
+        _bulkBar.ExportApaRequested += (_, _) => ExportBulkCitations(isApa: true);
+        _bulkBar.ExportBibtexRequested += (_, _) => ExportBulkCitations(isApa: false);
+        _bulkBar.ExportPdfRequested += (_, _) => StatusHint?.Invoke(this,
+            $"Xuất PDF tổng quan cho {_selectedIds.Count} ấn phẩm — FR-REPORT-02 (đang phát triển theo lộ trình)");
+        _bulkBar.ClearSelectionRequested += (_, _) => ClearSelection();
+        _pnlResultsCanvas.Controls.Add(_bulkBar);
 
         // Pagination Strip (Dock Bottom)
         _paginationStrip.PageChanged += (s, page) => _ = ExecuteSearchAsync(page);
@@ -111,7 +141,10 @@ public class PublicationSearchControl : UserControl, INavigatable
         _loadingControl.Visible = false;
         _pnlResultsCanvas.Controls.Add(_loadingControl);
 
+        // Thứ tự dock: canvas (fill) → rail (left) → page header (top, rộng toàn phần)
         Controls.Add(_pnlResultsCanvas);
+        Controls.Add(_filterRail);
+        Controls.Add(_pageHeader);
 
         ResumeLayout(false);
     }
@@ -233,15 +266,66 @@ public class PublicationSearchControl : UserControl, INavigatable
             var summary = result.Items[i];
             var card = new PublicationCardControl();
             card.Bind(PublicationCardModel.FromSummary(summary));
+            card.Selected = _selectedIds.Contains(summary.PubId);
             card.DetailRequested += (s, id) =>
             {
                 PublicationDetailRequested?.Invoke(this, id);
             };
+            card.SelectionChanged += (s, _) =>
+            {
+                if (card.Selected) _selectedIds.Add(summary.PubId);
+                else _selectedIds.Remove(summary.PubId);
+                _bulkBar.SetCount(_selectedIds.Count);
+                StatusHint?.Invoke(this, $"Đã chọn {_selectedIds.Count} ấn phẩm — xuất APA/BibTeX/PDF hàng loạt ở thanh trên");
+            };
+            card.StarToggled += (s, id) => StatusHint?.Invoke(this, "Đã cập nhật danh sách ấn phẩm quan tâm ★ của bạn");
             _scrollContainer.Controls.Add(card);
         }
 
         _scrollContainer.ResumeLayout(true);
         _scrollContainer.VerticalScroll.Value = 0;
+
+        // Đồng bộ thanh tác vụ hàng loạt với lựa chọn còn tồn tại (giữ khi chuyển trang)
+        _bulkBar.SetCount(_selectedIds.Count);
+    }
+
+    /// <summary>Xuất BibTeX toàn bộ kết quả của trang hiện tại ra clipboard (Tải BibTeX hàng loạt).</summary>
+    private void ExportBibtexBulk()
+    {
+        var cards = _scrollContainer.Controls.OfType<PublicationCardControl>().ToList();
+        if (cards.Count == 0) return;
+        var sb = new System.Text.StringBuilder();
+        foreach (var card in cards) sb.AppendLine(card.FormatBibTeX());
+        TryCopy(sb.ToString());
+        StatusHint?.Invoke(this, $"Đã tải {cards.Count} BibTeX hàng loạt vào clipboard — FR-REPORT-03");
+    }
+
+    /// <summary>Xuất trích dẫn APA/BibTeX cho các ấn phẩm đang tích chọn ra clipboard.</summary>
+    private void ExportBulkCitations(bool isApa)
+    {
+        var cards = _scrollContainer.Controls.OfType<PublicationCardControl>()
+            .Where(c => _selectedIds.Contains(c.PubId)).ToList();
+        if (cards.Count == 0) return;
+        var sb = new System.Text.StringBuilder();
+        foreach (var card in cards)
+            sb.AppendLine(isApa ? card.FormatApa7th() : card.FormatBibTeX());
+        TryCopy(sb.ToString());
+        StatusHint?.Invoke(this, $"Đã xuất {cards.Count} trích dẫn {(isApa ? "APA 7th" : "BibTeX")} vào clipboard — FR-PUB-06/FR-REPORT-03");
+    }
+
+    /// <summary>Bỏ toàn bộ lựa chọn hàng loạt.</summary>
+    public void ClearSelection()
+    {
+        _selectedIds.Clear();
+        foreach (var card in _scrollContainer.Controls.OfType<PublicationCardControl>())
+            card.Selected = false;
+        _bulkBar.SetCount(0);
+        StatusHint?.Invoke(this, "Đã bỏ toàn bộ lựa chọn");
+    }
+
+    private static void TryCopy(string text)
+    {
+        try { Clipboard.SetText(text); } catch { /* clipboard bị khoá tạm thời — bỏ qua */ }
     }
 
     private static FilterChipItem[] BuildFilterChips(FacetedFilterCriteria c)
