@@ -154,9 +154,11 @@ public class HomeForm : Form
             {
                 _status.SetHint("F1: Trợ giúp EPU Research Hub v1.0.0");
             }
-            else if (e.KeyCode == Keys.Escape && _currentView != NavView.Dashboard)
+            else if (e.KeyCode == Keys.Escape)
             {
-                SwitchView(NavView.Dashboard);
+                // Màn hình 4: Esc quay lại Tra cứu; các view khác quay về Trang chủ
+                if (_currentView == NavView.Detail) SwitchView(NavView.Search);
+                else if (_currentView != NavView.Dashboard) SwitchView(NavView.Dashboard);
             }
         };
     }
@@ -250,6 +252,7 @@ public class HomeForm : Form
             NavView.Search => CreateSearchView(),
             NavView.Leaderboard => AppSession.GetService<RankingControl>() ?? new RankingControl(),
             NavView.Editor => AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl(),
+            NavView.Detail => CreateDetailView(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
         };
 
@@ -258,12 +261,23 @@ public class HomeForm : Form
         return newView;
     }
 
-    /// <summary>Tạo view Tra cứu và nối sự kiện gợi ý trạng thái xuống StatusBar.</summary>
+    /// <summary>Tạo view Tra cứu và nối sự kiện gợi ý trạng thái xuống StatusBar.
+    /// Click “Chi tiết” trên thẻ ấn phẩm sẽ điều hướng sang Màn hình 4 (Hồ sơ chi tiết).</summary>
     private PublicationSearchControl CreateSearchView()
     {
         var search = AppSession.GetService<PublicationSearchControl>() ?? new PublicationSearchControl();
         search.StatusHint += (_, hint) => _status.SetHint(hint);
+        search.PublicationDetailRequested += (_, pubId) => SwitchView(NavView.Detail, pubId);
         return search;
+    }
+
+    /// <summary>Tạo view Hồ sơ ấn phẩm chi tiết (Màn hình 4 — screen_04).</summary>
+    private PublicationDetailControl CreateDetailView()
+    {
+        var detail = AppSession.GetService<PublicationDetailControl>() ?? new PublicationDetailControl();
+        detail.StatusHint += (_, hint) => _status.SetHint(hint);
+        detail.BackRequested += () => SwitchView(NavView.Search);
+        return detail;
     }
 
     private void SyncSideNavToActiveView()
@@ -274,6 +288,7 @@ public class HomeForm : Form
             NavView.Search => 1,
             NavView.Leaderboard => 2,
             NavView.Editor => 5,
+            NavView.Detail => 1, // hồ sơ chi tiết là view con của Tra cứu → giữ mục Tra cứu sáng
             _ => 0
         };
         _nav.SelectIndex(targetIndex, triggerEvent: false);
@@ -287,6 +302,7 @@ public class HomeForm : Form
             NavView.Search => "Tra cứu NCKH chuyên sâu" + (parameter is string kw && !string.IsNullOrWhiteSpace(kw) ? $" (Từ khóa: \"{kw}\")" : ""),
             NavView.Leaderboard => "Bảng xếp hạng MCDA toàn trường",
             NavView.Editor => "Thêm bài báo (Smart DOI)",
+            NavView.Detail => "Hồ sơ Ấn phẩm chi tiết (FR-PUB-05/06)",
             _ => "Sẵn sàng"
         };
         _status.SetHint($"Đang hiển thị: {label}");

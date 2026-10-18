@@ -198,6 +198,154 @@ public static class CitationFormatter
         return string.Join(" and ", cleaned);
     }
 
+    /// <summary>
+    /// Formats citation according to IEEE style (screen_04 publication detail — citation ribbon):
+    /// 'V. A. Nguyen, V. B. Tran, "Title," Venue, vol. X, no. Y, pp. A–B, Month Year.'
+    /// </summary>
+    public static string FormatIeee(
+        string title,
+        string venue,
+        int year,
+        string authorsBrief,
+        string? volume = null,
+        string? issue = null,
+        string? pages = null,
+        string? doi = null)
+    {
+        var sb = new StringBuilder();
+
+        // 1. Tác giả viết tắt tên đệm: "Nguyen, V. A." → "V. A. Nguyen"
+        var authors = SplitAuthors(authorsBrief).Select(CleanAuthorName).Where(a => a.Length > 0).ToList();
+        var ieeeAuthors = authors.Select(ToIeeeName).ToList();
+        if (ieeeAuthors.Count > 0)
+            sb.Append(string.Join(", ", ieeeAuthors)).Append(", ");
+        else
+            sb.Append("EPU Research Team, ");
+
+        // 2. Tiêu đề trong ngoặc kép
+        sb.Append('"').Append(title.Trim().TrimEnd('.')).Append(",' ");
+
+        // 3. Tạp chí viết tắt tối thiểu (giữ nguyên tên nếu không có quy tắc)
+        sb.Append(venue.Trim());
+
+        bool hasVol = !string.IsNullOrWhiteSpace(volume);
+        bool hasIssue = !string.IsNullOrWhiteSpace(issue);
+        bool hasPages = !string.IsNullOrWhiteSpace(pages);
+
+        if (hasVol) sb.Append($", vol. {volume!.Trim()}");
+        if (hasIssue) sb.Append($", no. {issue!.Trim()}");
+        if (hasPages)
+        {
+            var norm = pages!.Trim().Replace("--", "–").Replace("-", "–");
+            sb.Append($", pp. {norm}");
+        }
+        sb.Append($", {year}.");
+
+        if (!string.IsNullOrWhiteSpace(doi))
+            sb.Append($" doi: {doi.Trim()}.");
+
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Formats citation according to MLA 9th Edition:
+    /// 'Nguyen, Van A., et al. "Title." Venue, vol. X, no. Y, Year, pp. A–B.'
+    /// </summary>
+    public static string FormatMla(
+        string title,
+        string venue,
+        int year,
+        string authorsBrief,
+        string? volume = null,
+        string? issue = null,
+        string? pages = null)
+    {
+        var authors = SplitAuthors(authorsBrief).Select(CleanAuthorName).Where(a => a.Length > 0).ToList();
+
+        var sb = new StringBuilder();
+        if (authors.Count > 0)
+        {
+            sb.Append(ToMlaName(authors[0]));
+            if (authors.Count > 1) sb.Append(", et al");
+            sb.Append(". ");
+        }
+
+        sb.Append('"').Append(title.Trim().TrimEnd('.')).Append(".\" ");
+        sb.Append(venue.Trim());
+
+        if (!string.IsNullOrWhiteSpace(volume)) sb.Append($", vol. {volume!.Trim()}");
+        if (!string.IsNullOrWhiteSpace(issue)) sb.Append($", no. {issue!.Trim()}");
+        sb.Append($", {year}");
+        if (!string.IsNullOrWhiteSpace(pages))
+        {
+            var norm = pages.Trim().Replace("--", "–").Replace("-", "–");
+            sb.Append($", pp. {norm}");
+        }
+        sb.Append('.');
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Xuất chuỗi RIS (.ris) dùng cho EndNote/Zotero/Mendeley:
+    /// TY  - JOUR / TI / AU / JO / VL / IS / SP-EP / PY / DO / ER.
+    /// </summary>
+    public static string FormatRis(
+        Guid pubId,
+        string title,
+        string venue,
+        int year,
+        string authorsBrief,
+        string? volume = null,
+        string? issue = null,
+        string? pages = null,
+        string? doi = null)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("TY  - JOUR");
+
+        foreach (var author in SplitAuthors(authorsBrief).Select(CleanAuthorName).Where(a => a.Length > 0))
+            sb.AppendLine($"AU  - {author}");
+
+        sb.AppendLine($"TI  - {title.Trim()}");
+        sb.AppendLine($"JO  - {venue.Trim()}");
+        sb.AppendLine($"PY  - {year}");
+        if (!string.IsNullOrWhiteSpace(volume)) sb.AppendLine($"VL  - {volume!.Trim()}");
+        if (!string.IsNullOrWhiteSpace(issue)) sb.AppendLine($"IS  - {issue!.Trim()}");
+        if (!string.IsNullOrWhiteSpace(pages))
+        {
+            var parts = pages.Trim().Replace("--", "–").Replace("-", "–").Split('–');
+            sb.AppendLine($"SP  - {parts[0].Trim()}");
+            if (parts.Length > 1) sb.AppendLine($"EP  - {parts[1].Trim()}");
+        }
+        if (!string.IsNullOrWhiteSpace(doi))
+        {
+            var cleanDoi = doi.Trim();
+            if (cleanDoi.StartsWith("https://doi.org/", StringComparison.OrdinalIgnoreCase)) cleanDoi = cleanDoi[16..];
+            else if (cleanDoi.StartsWith("http://doi.org/", StringComparison.OrdinalIgnoreCase)) cleanDoi = cleanDoi[15..];
+            sb.AppendLine($"DO  - {cleanDoi}");
+        }
+        sb.AppendLine($"ID  - epu_{pubId.ToString("N")[..Math.Min(8, 32)]}");
+        sb.Append("ER  - ");
+        return sb.ToString();
+    }
+
+    /// <summary>"Nguyen, Van A." → "V. A. Nguyen" (chuẩn IEEE).</summary>
+    private static string ToIeeeName(string fullName)
+    {
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length <= 1) return fullName;
+
+        var given = parts.Take(parts.Length - 1).Select(p => $"{char.ToUpperInvariant(p[0])}.");
+        return string.Join(" ", given) + " " + parts[^1];
+    }
+
+    /// <summary>"Van A. Nguyen" → "Nguyen, Van A." (chuẩn MLA 9).</summary>
+    private static string ToMlaName(string fullName)
+    {
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length <= 1 ? fullName : $"{parts[^1]}, {string.Join(' ', parts.Take(parts.Length - 1))}";
+    }
+
     private static List<string> SplitAuthors(string raw)
     {
         return raw.Split(new[] { ',', ';', '/', '•' }, StringSplitOptions.RemoveEmptyEntries)

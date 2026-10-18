@@ -9,7 +9,9 @@ public enum IconId
     None, Home, Search, Bell, Person, ChevronRight, ChevronDown, ChevronLeft,
     Sync, Download, Plus, Book, Trophy, Quote, Group, Flask, Globe, Bulb,
     Link, Clock, FactCheck, Tune, Chart, MenuOpen, Doc, Bolt, Fire, Shield,
-    Eye, Copy, ArrowRight, Grad, Award, Keyboard, Grid, Star, Lock, Badge
+    Eye, Copy, ArrowRight, Grad, Award, Keyboard, Grid, Star, Lock, Badge,
+    Pencil, Share, FilePdf, ZoomIn, ZoomOut, Expand, Wallet, TrendUp, Mail,
+    Database, CheckCircle, ChevronRightSmall
 }
 
 /// <summary>
@@ -235,6 +237,73 @@ public static class Icons
                 g.DrawArc(p, 7.4f, 11.8f, 4.6f, 4.6f, 0, 360);
                 g.DrawCurve(p, P(6.2, 17.6, 7.6, 15.4, 11.8, 15.2, 13.2, 17.6), 0.4f);
                 g.DrawLine(p, 15.4f, 13f, 18f, 13f); g.DrawLine(p, 15.4f, 16f, 18f, 16f);
+                break;
+
+            case IconId.Pencil: // bút chỉnh sửa (edit_document)
+                g.DrawLines(p, P(14.2, 4.8, 19.2, 9.8, 8.6, 20.4, 3.2, 20.4, 3.2, 15.2, 14.2, 4.8));
+                g.DrawLine(p, 12.4f, 6.6f, 17.4f, 11.6f);
+                break;
+
+            case IconId.Share: // chia sẻ 3 điểm nối
+                g.DrawArc(p, 3.4f, 9.6f, 4.8f, 4.8f, 0, 360);
+                g.DrawArc(p, 15.8f, 3.6f, 4.8f, 4.8f, 0, 360);
+                g.DrawArc(p, 15.8f, 15.6f, 4.8f, 4.8f, 0, 360);
+                g.DrawLine(p, 8f, 10.8f, 16f, 6.6f);
+                g.DrawLine(p, 8f, 13.2f, 16f, 17.4f);
+                break;
+
+            case IconId.FilePdf: // tài liệu PDF (picture_as_pdf)
+                g.DrawLines(p, P(6, 3, 14, 3, 18, 7, 18, 21, 6, 21, 6, 3));
+                g.DrawLines(p, P(14, 3, 14, 7, 18, 7));
+                g.DrawLine(p, 8.6f, 12f, 15.4f, 12f);
+                g.DrawLine(p, 8.6f, 15f, 13.2f, 15f);
+                break;
+
+            case IconId.ZoomIn: // kính lúp +
+                g.DrawArc(p, 3.6f, 3.6f, 10.8f, 10.8f, 0, 360);
+                g.DrawLine(p, 13.8f, 13.8f, 20.4f, 20.4f);
+                g.DrawLine(p, 6f, 9f, 12f, 9f); g.DrawLine(p, 9f, 6f, 9f, 12f);
+                break;
+
+            case IconId.ZoomOut: // kính lúp −
+                g.DrawArc(p, 3.6f, 3.6f, 10.8f, 10.8f, 0, 360);
+                g.DrawLine(p, 13.8f, 13.8f, 20.4f, 20.4f);
+                g.DrawLine(p, 6f, 9f, 12f, 9f);
+                break;
+
+            case IconId.Expand: // toàn màn hình (4 góc)
+                g.DrawLines(p, P(3.5, 9, 3.5, 3.5, 9, 3.5));
+                g.DrawLines(p, P(15, 3.5, 20.5, 3.5, 20.5, 9));
+                g.DrawLines(p, P(20.5, 15, 20.5, 20.5, 15, 20.5));
+                g.DrawLines(p, P(9, 20.5, 3.5, 20.5, 3.5, 15));
+                break;
+
+            case IconId.Wallet: // ví giải ngân
+                g.DrawLines(p, P(3.5, 7, 20.5, 7, 20.5, 19, 3.5, 19, 3.5, 7));
+                g.DrawLines(p, P(3.5, 7, 6, 4, 17, 4, 20.5, 7));
+                g.FillEllipse(b, 15.4f, 11.6f, 2.6f, 2.6f);
+                break;
+
+            case IconId.TrendUp: // tăng trưởng trích dẫn
+                g.DrawLines(p, P(3, 17, 9.2, 10.8, 13.2, 14.8, 21, 7));
+                g.DrawLines(p, P(15.6, 7, 21, 7, 21, 12.4));
+                break;
+
+            case IconId.Mail: // thư tác giả liên hệ
+                g.DrawLines(p, P(3, 5.5, 21, 5.5, 21, 18.5, 3, 18.5, 3, 5.5));
+                g.DrawLines(p, P(3.6, 6.4, 12, 13, 20.4, 6.4));
+                break;
+
+            case IconId.Database: // metadata (CSDL)
+                g.DrawArc(p, 5f, 3.6f, 14f, 4.8f, 0, 360);
+                g.DrawArc(p, 5f, 15.6f, 14f, 4.8f, 0, 180);
+                g.DrawLine(p, 5f, 6f, 5f, 18f); g.DrawLine(p, 19f, 6f, 19f, 18f);
+                g.DrawArc(p, 5f, 9.6f, 14f, 4.8f, 0, 180);
+                break;
+
+            case IconId.CheckCircle: // tròn + tích xác thực
+                g.DrawArc(p, 3.6f, 3.6f, 16.8f, 16.8f, 0, 360);
+                g.DrawLines(p, P(7.6, 12.2, 10.6, 15.2, 16.4, 9));
                 break;
 
             default: break; // IconId.None
