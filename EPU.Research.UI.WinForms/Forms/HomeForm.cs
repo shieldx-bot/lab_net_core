@@ -264,7 +264,7 @@ public class HomeForm : Form
         Control newView = view switch
         {
             NavView.Search => CreateSearchView(),
-            NavView.Leaderboard => AppSession.GetService<RankingControl>() ?? new RankingControl(),
+            NavView.Leaderboard => CreateLeaderboardView(),
             NavView.Editor => CreateEditorView(),
             NavView.Detail => CreateDetailView(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
@@ -302,6 +302,14 @@ public class HomeForm : Form
         editor.StatusHint += (_, hint) => _status.SetHint(hint);
         editor.CancelRequested += () => SwitchView(NavView.Search);
         return editor;
+    }
+
+    /// <summary>Tạo view Bảng xếp hạng MCDA (Màn hình 6 — screen_06).</summary>
+    private RankingControl CreateLeaderboardView()
+    {
+        var ranking = AppSession.GetService<RankingControl>() ?? new RankingControl();
+        ranking.StatusHint += (_, hint) => _status.SetHint(hint);
+        return ranking;
     }
 
     private void SyncSideNavToActiveView()

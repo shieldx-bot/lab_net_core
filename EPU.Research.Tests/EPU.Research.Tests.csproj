@@ -25,4 +25,13 @@
     <ProjectReference Include="..\EPU.Research.Infrastructure\EPU.Research.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!--
+    Link nguồn thuần logic của màn hình 6 (mô hình MCDA) để test được trên Linux:
+    RankingData.cs chỉ dùng System + System.Drawing.Color (có trong NETCore.App),
+    không đụng Control/WinForms nên biên dịch được với TFM net8.0.
+  -->
+  <ItemGroup>
+    <Compile Include="..\EPU.Research.UI.WinForms\Data\RankingData.cs" Link="Linked\RankingData.cs" />
+  </ItemGroup>
+
 </Project>

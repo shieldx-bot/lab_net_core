@@ -133,6 +133,19 @@ public class PaginationStripControl : UserControl
         Controls.Add(_btnJump);
     }
 
+    /// <summary>
+    /// Tùy biến danh sách lựa chọn "Dòng/trang" và giá trị mặc định
+    /// (vd: BXH MCDA dùng 10/20/50 — mặc định 10 như thiết kế screen_06).
+    /// </summary>
+    public void ConfigurePageSizes(int[] sizes, int defaultSize)
+    {
+        _cboPageSize.Items.Clear();
+        foreach (var s in sizes) _cboPageSize.Items.Add(s.ToString());
+        _pageSize = defaultSize;
+        int idx = Array.IndexOf(sizes, defaultSize);
+        _cboPageSize.SelectedIndex = idx >= 0 ? idx : 0;
+    }
+
     public void UpdateState(int currentPage, int totalPages, int totalCount, int pageSize)
     {
         _currentPage = Math.Max(1, currentPage);
