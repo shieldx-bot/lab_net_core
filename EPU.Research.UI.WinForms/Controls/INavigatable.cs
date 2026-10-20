@@ -9,7 +9,8 @@ public enum NavView
     Search = 1,
     Leaderboard = 2,
     Editor = 3,
-    Detail = 4
+    Detail = 4,
+    Profile = 5
 }
 
 /// <summary>

@@ -29,9 +29,17 @@
     Link nguồn thuần logic của màn hình 6 (mô hình MCDA) để test được trên Linux:
     RankingData.cs chỉ dùng System + System.Drawing.Color (có trong NETCore.App),
     không đụng Control/WinForms nên biên dịch được với TFM net8.0.
+    Màn hình 7 (screen_07): ProfileData.cs + EpuTheme.cs (bảng màu, chỉ dùng
+    Color/Font metadata) — cần System.Drawing.Common để biên dịch Font.
   -->
   <ItemGroup>
     <Compile Include="..\EPU.Research.UI.WinForms\Data\RankingData.cs" Link="Linked\RankingData.cs" />
+    <Compile Include="..\EPU.Research.UI.WinForms\Data\ProfileData.cs" Link="Linked\ProfileData.cs" />
+    <Compile Include="..\EPU.Research.UI.WinForms\Theme\EpuTheme.cs" Link="Linked\EpuTheme.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

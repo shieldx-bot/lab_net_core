@@ -34,6 +34,9 @@ public class RankingControl : UserControl, INavigatable
     /// <summary>Gợi ý trạng thái cho StatusBar của HomeForm.</summary>
     public event EventHandler<string>? StatusHint;
 
+    /// <summary>Yêu cầu mở hồ sơ nhà khoa học (Màn hình 7) từ Podium/bảng xếp hạng.</summary>
+    public event Action<RankingEntry>? ProfileRequested;
+
     public RankingControl()
     {
         Dock = DockStyle.Fill;
@@ -97,6 +100,7 @@ public class RankingControl : UserControl, INavigatable
         _table.BreakdownRequested += OpenBreakdown;
         _table.ProfileRequested += e => StatusHint?.Invoke(this,
             $"Hồ sơ nhà khoa học: {e.Name} • {e.EmployeeId} • ORCID {e.Orcid} — FR-USER-03");
+        _table.ProfileRequested += e => ProfileRequested?.Invoke(e);
         _table.ExportRowRequested += e => StatusHint?.Invoke(this,
             $"Xuất Phiếu điểm PDF & Ký số — {e.Name} (FR-REPORT-02)");
         _table.LayoutInvalidated += Reflow;

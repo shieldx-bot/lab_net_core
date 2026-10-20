@@ -104,6 +104,7 @@ public class HomeForm : Form
                 case 0: SwitchView(NavView.Dashboard); break;
                 case 1: SwitchView(NavView.Search); break;
                 case 2: SwitchView(NavView.Leaderboard); break;
+                case 4: SwitchView(NavView.Profile); break;
                 case 5: SwitchView(NavView.Editor); break;
                 default:
                     if (index >= 0 && index < SideNav.Items.Length)
@@ -135,7 +136,7 @@ public class HomeForm : Form
         // D. TopBar Global Search & Actions
         _topBar.SearchSubmitted += query => SwitchView(NavView.Search, query);
         _topBar.NotificationClicked += () => _status.SetHint("Xem danh sách thông báo và cảnh báo hệ thống");
-        _topBar.ProfileClicked += () => _status.SetHint("Hồ sơ cá nhân & Thông tin tài khoản — FR-USER-03");
+        _topBar.ProfileClicked += () => SwitchView(NavView.Profile);
 
         // E. Keyboard Shortcuts
         KeyDown += (_, e) =>
@@ -267,6 +268,7 @@ public class HomeForm : Form
             NavView.Leaderboard => CreateLeaderboardView(),
             NavView.Editor => CreateEditorView(),
             NavView.Detail => CreateDetailView(),
+            NavView.Profile => CreateProfileView(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
         };
 
@@ -309,7 +311,17 @@ public class HomeForm : Form
     {
         var ranking = AppSession.GetService<RankingControl>() ?? new RankingControl();
         ranking.StatusHint += (_, hint) => _status.SetHint(hint);
+        ranking.ProfileRequested += e => SwitchView(NavView.Profile, $"{e.Name} • {e.EmployeeId}");
         return ranking;
+    }
+
+    /// <summary>Tạo view Hồ sơ nhà khoa học (Màn hình 7 — screen_07).</summary>
+    private ProfileControl CreateProfileView()
+    {
+        var profile = AppSession.GetService<ProfileControl>() ?? new ProfileControl();
+        profile.StatusHint += (_, hint) => _status.SetHint(hint);
+        profile.NewPubRequested += () => SwitchView(NavView.Editor);
+        return profile;
     }
 
     private void SyncSideNavToActiveView()
@@ -321,6 +333,7 @@ public class HomeForm : Form
             NavView.Leaderboard => 2,
             NavView.Editor => 5,
             NavView.Detail => 1, // hồ sơ chi tiết là view con của Tra cứu → giữ mục Tra cứu sáng
+            NavView.Profile => 4, // mục "Bài viết của tôi" trong nhóm Tác vụ GV & SV
             _ => 0
         };
         _nav.SelectIndex(targetIndex, triggerEvent: false);
@@ -335,6 +348,7 @@ public class HomeForm : Form
             NavView.Leaderboard => "Bảng xếp hạng MCDA toàn trường",
             NavView.Editor => "Trình biên soạn Ấn phẩm thông minh (FR-PUB-01/07)",
             NavView.Detail => "Hồ sơ Ấn phẩm chi tiết (FR-PUB-05/06)",
+            NavView.Profile => "Hồ sơ nhà khoa học & Năng lực học thuật (FR-USER-03 // FR-STUD-01)",
             _ => "Sẵn sàng"
         };
         _status.SetHint($"Đang hiển thị: {label}");
