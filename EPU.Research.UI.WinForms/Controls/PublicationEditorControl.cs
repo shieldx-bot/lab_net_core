@@ -296,34 +296,40 @@ public class PublicationEditorControl : UserControl, INavigatable
         if (!_scroll.Visible || _scroll.ClientSize.Width <= 0) return;
 
         int w = _scroll.ClientSize.Width;
-        int cw = Math.Max(1000, Math.Min(1480, w - 2 * ContentPad));
+        int cw = Math.Max(960, Math.Min(1480, w - 2 * ContentPad));
         int x = ContentPad + Math.Max(0, (w - 2 * ContentPad - cw) / 2);
         int y = 10;
         int gap = 16;
 
-        _header.Location = new Point(x, y);
-        _header.Size = new Size(cw, _header.NeededHeight(cw));
-        y += _header.Height + gap;
+        _scroll.SuspendLayout();
+        try
+        {
+            _header.SetBounds(x, y, cw, _header.NeededHeight(cw));
+            y += _header.Height + gap;
 
-        _status.Location = new Point(x, y);
-        _status.Size = new Size(cw, _status.Height);
-        y += _status.Height + gap;
+            _status.SetBounds(x, y, cw, _status.Height);
+            y += _status.Height + gap;
 
-        _ingestion.Location = new Point(x, y);
-        _ingestion.Reflow(cw);
-        y += _ingestion.Height + gap;
+            _ingestion.SetBounds(x, y, cw, _ingestion.NeededHeight(cw));
+            _ingestion.Reflow(cw);
+            y += _ingestion.Height + gap;
 
-        _metadata.Location = new Point(x, y);
-        _metadata.Reflow(cw);
-        y += _metadata.Height + gap;
+            _metadata.SetBounds(x, y, cw, _metadata.NeededHeight(cw));
+            _metadata.Reflow(cw);
+            y += _metadata.Height + gap;
 
-        _credit.Location = new Point(x, y);
-        _credit.Reflow(cw);
-        y += _credit.Height + gap;
+            _credit.SetBounds(x, y, cw, _credit.NeededHeight(cw));
+            _credit.Reflow(cw);
+            y += _credit.Height + gap;
 
-        _dossier.Location = new Point(x, y);
-        _dossier.Reflow(cw);
-        y += _dossier.Height + 20;
+            _dossier.SetBounds(x, y, cw, _dossier.NeededHeight(cw));
+            _dossier.Reflow(cw);
+            y += _dossier.Height + 30;
+        }
+        finally
+        {
+            _scroll.ResumeLayout(true);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -331,6 +337,7 @@ public class PublicationEditorControl : UserControl, INavigatable
     // ------------------------------------------------------------------
     public void OnNavigatedTo(object? parameter = null)
     {
+        _scroll.AutoScrollPosition = new Point(0, 0);
         Reflow();
         switch (parameter)
         {

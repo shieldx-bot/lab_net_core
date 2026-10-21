@@ -264,6 +264,7 @@ public sealed class ProfileHeaderBlock : EpuPanel
 
     public ProfileHeaderBlock()
     {
+        SetStyle(ControlStyles.SupportsTransparentBackColor, true);
         Height = BlockH;
         BackColor = Color.Transparent;
         _edit.Clicked += (_, _) =>

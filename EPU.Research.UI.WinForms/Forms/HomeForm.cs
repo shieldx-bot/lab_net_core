@@ -104,18 +104,18 @@ public class HomeForm : Form
                 case 0: SwitchView(NavView.Dashboard); break;
                 case 1: SwitchView(NavView.Search); break;
                 case 2: SwitchView(NavView.Leaderboard); break;
+                case 3: SwitchView(NavView.Reporting); break;
                 case 4: SwitchView(NavView.Profile); break;
                 case 5: SwitchView(NavView.Editor); break;
+                case 6: SwitchView(NavView.Projects); break;
+                case 7: SwitchView(NavView.Patents); break;
+                case 8: SwitchView(NavView.AdvisorMatching); break;
+                case 9: SwitchView(NavView.Workload); break;
+                case 10: SwitchView(NavView.Approval); break;
+                case 11: SwitchView(NavView.AlgorithmConfig); break;
+                case 12: SwitchView(NavView.UserManagement); break;
                 default:
-                    if (index >= 0 && index < SideNav.Items.Length)
-                    {
-                        _status.SetHint($"Mục '{SideNav.Items[index].Label}' đang được phát triển theo lộ trình");
-                    }
-                    else
-                    {
-                        _status.SetHint("Mục được chọn không hợp lệ hoặc đang được phát triển theo lộ trình");
-                    }
-                    SyncSideNavToActiveView();
+                    SwitchView(NavView.Dashboard);
                     break;
             }
         };
@@ -135,7 +135,7 @@ public class HomeForm : Form
 
         // D. TopBar Global Search & Actions
         _topBar.SearchSubmitted += query => SwitchView(NavView.Search, query);
-        _topBar.NotificationClicked += () => _status.SetHint("Xem danh sách thông báo và cảnh báo hệ thống");
+        _topBar.NotificationClicked += () => SwitchView(NavView.Notifications);
         _topBar.ProfileClicked += () => SwitchView(NavView.Profile);
 
         // E. Keyboard Shortcuts
@@ -269,6 +269,15 @@ public class HomeForm : Form
             NavView.Editor => CreateEditorView(),
             NavView.Detail => CreateDetailView(),
             NavView.Profile => CreateProfileView(),
+            NavView.Approval => CreateApprovalView(),
+            NavView.Reporting => CreateReportingView(),
+            NavView.AlgorithmConfig => CreateAlgorithmConfigView(),
+            NavView.Projects => CreateProjectsView(),
+            NavView.Patents => CreatePatentsView(),
+            NavView.AdvisorMatching => CreateAdvisorMatchingView(),
+            NavView.Workload => CreateWorkloadView(),
+            NavView.Notifications => CreateNotificationsView(),
+            NavView.UserManagement => CreateUserManagementView(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
         };
 
@@ -324,6 +333,68 @@ public class HomeForm : Form
         return profile;
     }
 
+    /// <summary>Tạo view Thẩm định bài nộp 2 cấp (Màn hình 8 — screen_08).</summary>
+    private PublicationApprovalControl CreateApprovalView()
+    {
+        var approval = new PublicationApprovalControl();
+        approval.OpenDiffRequested += code =>
+        {
+            using var dlg = new VersionDiffViewerDialog(code);
+            dlg.ShowDialog(this);
+        };
+        return approval;
+    }
+
+    /// <summary>Tạo view Báo cáo & Thống kê NCKH (Màn hình 9 — screen_09).</summary>
+    private ReportingAnalyticsControl CreateReportingView()
+    {
+        return new ReportingAnalyticsControl();
+    }
+
+    /// <summary>Tạo view Cấu hình thuật toán xếp hạng MCDA (Màn hình 10 — screen_10).</summary>
+    private AlgorithmConfigControl CreateAlgorithmConfigView()
+    {
+        return new AlgorithmConfigControl();
+    }
+
+    /// <summary>Tạo view Quản lý Đề tài & Dự án NCKH (Màn hình 11 — screen_11).</summary>
+    private ProjectsManagementControl CreateProjectsView()
+    {
+        return new ProjectsManagementControl();
+    }
+
+    /// <summary>Tạo view Sở hữu trí tuệ & Chuyển giao công nghệ (Màn hình 12 — screen_12).</summary>
+    private PatentsTechTransferControl CreatePatentsView()
+    {
+        return new PatentsTechTransferControl();
+    }
+
+    /// <summary>Tạo view Cổng kết nối Giảng viên & Sinh viên NCKH (Màn hình 13 — screen_13).</summary>
+    private AdvisorStudentMatchingControl CreateAdvisorMatchingView()
+    {
+        return new AdvisorStudentMatchingControl();
+    }
+
+    /// <summary>Tạo view Tính đổi giờ chuẩn NCKH & Khen thưởng (Màn hình 14 — screen_14).</summary>
+    private WorkloadIncentiveControl CreateWorkloadView()
+    {
+        return new WorkloadIncentiveControl();
+    }
+
+    /// <summary>Tạo view Thông báo & Phản hồi thẩm định (Màn hình 15 — screen_15).</summary>
+    private NotificationsFeedbackControl CreateNotificationsView()
+    {
+        return new NotificationsFeedbackControl();
+    }
+
+    /// <summary>Tạo view Quản lý người dùng & Phân quyền (FR-USER-01..04).</summary>
+    private UserManagementControl CreateUserManagementView()
+    {
+        var control = new UserManagementControl();
+        control.StatusHint += (_, hint) => _status.SetHint(hint);
+        return control;
+    }
+
     private void SyncSideNavToActiveView()
     {
         int targetIndex = _currentView switch
@@ -331,9 +402,18 @@ public class HomeForm : Form
             NavView.Dashboard => 0,
             NavView.Search => 1,
             NavView.Leaderboard => 2,
+            NavView.Reporting => 3,
+            NavView.Profile => 4,
             NavView.Editor => 5,
+            NavView.Projects => 6,
+            NavView.Patents => 7,
+            NavView.AdvisorMatching => 8,
+            NavView.Workload => 9,
+            NavView.Approval => 10,
+            NavView.AlgorithmConfig => 11,
+            NavView.UserManagement => 12,
             NavView.Detail => 1, // hồ sơ chi tiết là view con của Tra cứu → giữ mục Tra cứu sáng
-            NavView.Profile => 4, // mục "Bài viết của tôi" trong nhóm Tác vụ GV & SV
+            NavView.Notifications => -1, // view thông báo từ TopBar
             _ => 0
         };
         _nav.SelectIndex(targetIndex, triggerEvent: false);
@@ -346,9 +426,17 @@ public class HomeForm : Form
             NavView.Dashboard => "Trang chủ & Khám phá",
             NavView.Search => "Tra cứu NCKH chuyên sâu" + (parameter is string kw && !string.IsNullOrWhiteSpace(kw) ? $" (Từ khóa: \"{kw}\")" : ""),
             NavView.Leaderboard => "Bảng xếp hạng MCDA toàn trường",
+            NavView.Reporting => "Báo cáo & Thống kê Khoa học Công nghệ (FR-REPORT-01..05)",
             NavView.Editor => "Trình biên soạn Ấn phẩm thông minh (FR-PUB-01/07)",
             NavView.Detail => "Hồ sơ Ấn phẩm chi tiết (FR-PUB-05/06)",
             NavView.Profile => "Hồ sơ nhà khoa học & Năng lực học thuật (FR-USER-03 // FR-STUD-01)",
+            NavView.Approval => "Thẩm định bài nộp 2 cấp & Đối soát minh chứng (FR-PUB-02)",
+            NavView.AlgorithmConfig => "Cấu hình thuật toán xếp hạng MCDA (FR-RANK-04/05)",
+            NavView.Projects => "Quản lý Đề tài & Dự án NCKH các cấp (RPMS)",
+            NavView.Patents => "Sở hữu trí tuệ, Sáng chế & Chuyển giao công nghệ (TTMS)",
+            NavView.AdvisorMatching => "Cổng kết nối Giảng viên & Sinh viên NCKH (FR-STUD-01)",
+            NavView.Workload => "Tính đổi giờ chuẩn NCKH & Khen thưởng theo QĐ 412 (FR-PUB-06)",
+            NavView.Notifications => "Thông báo hệ thống & Phản hồi thẩm định (FR-NOTIF-01)",
             _ => "Sẵn sàng"
         };
         _status.SetHint($"Đang hiển thị: {label}");

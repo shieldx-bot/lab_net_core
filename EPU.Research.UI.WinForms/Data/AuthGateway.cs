@@ -93,6 +93,8 @@ public sealed class DemoAuthGateway : IAuthGateway
         Seed("admin@epu.edu.vn", "Admin@2024", "Quản trị viên hệ thống", UserRole.Admin, null, "CB000000", "GS.TS");
         Seed("namnv@epu.edu.vn", "Epu@2024", "PGS.TS. Nguyễn Văn A", UserRole.Lecturer,
             cntt.DepartmentId, "CB201201", "PGS.TS");
+        Seed("123", "123", "Tài khoản kiểm thử", UserRole.Admin, cntt.DepartmentId, "CB000123", "TS");
+        Seed("123@epu.edu.vn", "123", "Tài khoản kiểm thử", UserRole.Admin, cntt.DepartmentId, "CB000123", "TS");
     }
 
     private void Seed(string email, string password, string fullName, UserRole role,

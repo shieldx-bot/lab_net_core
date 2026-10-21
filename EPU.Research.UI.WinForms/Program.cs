@@ -121,5 +121,22 @@ internal static class Program
                 ActivatedAt = DateTime.UtcNow
             });
         }
+
+        // ----- Tài khoản test nhanh (123 / 123) -----
+        const string testUserEmail = "123";
+        if (await userRepo.FindByEmailAsync(testUserEmail) is null)
+        {
+            await userRepo.AddAsync(new User
+            {
+                FullName = "Tài khoản kiểm thử",
+                Email = testUserEmail,
+                PasswordHash = hasher.Hash("123"),
+                Role = UserRole.Admin,
+                EmployeeId = "CB000123",
+                AcademicTitle = "TS",
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            });
+        }
     }
 }

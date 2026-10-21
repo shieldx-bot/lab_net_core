@@ -1,3 +1,4 @@
+using System.IO;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -15,6 +16,17 @@ namespace EPU.Research.UI.WinForms.Controls;
 /// </summary>
 public class TopBar : EpuPanel
 {
+    private static Image? _epuLogo;
+
+    static TopBar()
+    {
+        var logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "epu_logo.png");
+        if (File.Exists(logoPath))
+        {
+            try { _epuLogo = Image.FromFile(logoPath); } catch { }
+        }
+    }
+
     private bool _bellHover, _searchHover;
     private readonly TextBox _searchBox = new();
 
@@ -110,10 +122,18 @@ public class TopBar : EpuPanel
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        // 1) Logo: ô vuông trắng bo góc + tia sét navy, chữ hai dòng
+        // 1) Logo chính thức EPU: ô vuông trắng bo góc chứa logo epu_logo.png, chữ hai dòng
         var logoBox = new Rectangle(18, 11, 34, 34);
         Gfx.FillRR(g, logoBox, 8, Color.White);
-        Icons.Draw(g, IconId.Bolt, logoBox.X + 8, logoBox.Y + 6, 18, Primary);
+        if (_epuLogo is not null)
+        {
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.DrawImage(_epuLogo, new Rectangle(logoBox.X + 3, logoBox.Y + 3, logoBox.Width - 6, logoBox.Height - 6));
+        }
+        else
+        {
+            Icons.Draw(g, IconId.Bolt, logoBox.X + 8, logoBox.Y + 6, 18, Primary);
+        }
         Gfx.String(g, "ĐẠI HỌC ĐIỆN LỰC", BodyBd, Color.White, new Rectangle(60, 9, 210, 20), StringAlignment.Near);
         Gfx.String(g, "EPU RESEARCH HUB", MicroBold, OnPrimaryCont, new Rectangle(60, 30, 210, 16), StringAlignment.Near);
 

@@ -2,6 +2,7 @@ namespace EPU.Research.UI.WinForms.Controls;
 
 /// <summary>
 /// Các màn hình chính được điều hướng trong HomeForm.
+/// Tương ứng với danh mục chức năng 26 màn hình trong sample_interface/README.md.
 /// </summary>
 public enum NavView
 {
@@ -10,7 +11,16 @@ public enum NavView
     Leaderboard = 2,
     Editor = 3,
     Detail = 4,
-    Profile = 5
+    Profile = 5,
+    Approval = 6,
+    Reporting = 7,
+    AlgorithmConfig = 8,
+    Projects = 9,
+    Patents = 10,
+    AdvisorMatching = 11,
+    Workload = 12,
+    Notifications = 13,
+    UserManagement = 14
 }
 
 /// <summary>

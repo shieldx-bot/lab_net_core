@@ -376,7 +376,7 @@ public sealed class TeamCard : EpuPanel
     public const int BlockH = 300;
     public event Action<string>? Hint;
 
-    public TeamCard() { BackColor = Color.Transparent; DoubleBuffered = true; }
+    public TeamCard() { SetStyle(ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; DoubleBuffered = true; }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {
@@ -443,7 +443,7 @@ public sealed class ProjectCard : EpuPanel
     public const int BlockH = 300;
     public event Action<string>? Hint;
 
-    public ProjectCard() { BackColor = Color.Transparent; DoubleBuffered = true; }
+    public ProjectCard() { SetStyle(ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; DoubleBuffered = true; }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {
@@ -518,7 +518,7 @@ public sealed class IpAwardCard : EpuPanel
     public const int BlockH = 300;
     public event Action<string>? Hint;
 
-    public IpAwardCard() { BackColor = Color.Transparent; DoubleBuffered = true; }
+    public IpAwardCard() { SetStyle(ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; DoubleBuffered = true; }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {

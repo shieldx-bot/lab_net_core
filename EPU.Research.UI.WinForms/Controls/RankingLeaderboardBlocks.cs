@@ -72,7 +72,7 @@ public sealed class WeightSlider : Control
         Spec = spec;
         _value = initial;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
         Cursor = Cursors.Hand;
         Height = 104;
@@ -509,7 +509,7 @@ public sealed class BreakdownBar : Control
     public BreakdownBar()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
         Height = 10;
     }

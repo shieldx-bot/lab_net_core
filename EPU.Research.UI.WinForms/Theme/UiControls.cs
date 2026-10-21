@@ -63,7 +63,8 @@ public class EpuPanel : Panel
     public EpuPanel()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw
+               | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Surface;
     }
 }

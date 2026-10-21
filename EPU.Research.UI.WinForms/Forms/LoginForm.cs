@@ -194,6 +194,8 @@ public class LoginForm : Form
             _lecturer.Selected = true;
             _khoa.SelectedIndexChanged += (_, __) => FillBoMon();
 
+            LoadRememberedCredentials();
+
             SwitchTab(0);
         }
 
@@ -538,12 +540,65 @@ public class LoginForm : Form
 
         private void OnLoginSuccess()
         {
+            SaveOrClearRememberedCredentials();
+
             var form = FindForm();
             if (form is null) return;
             var home = new HomeForm();
             form.Hide();
             home.Show();
             home.FormClosed += (_, __) => form.Close();
+        }
+
+        private static string RememberFilePath =>
+            System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EPU.Research", "auth_remember.dat");
+
+        private void LoadRememberedCredentials()
+        {
+            try
+            {
+                var file = RememberFilePath;
+                if (!System.IO.File.Exists(file)) return;
+                var lines = System.IO.File.ReadAllLines(file);
+                if (lines.Length >= 2)
+                {
+                    _email.TextValue = lines[0];
+                    _password.TextValue = lines[1];
+                    _remember.Checked = true;
+                }
+            }
+            catch
+            {
+                // Bỏ qua lỗi đọc file nhớ mật khẩu
+            }
+        }
+
+        private void SaveOrClearRememberedCredentials()
+        {
+            try
+            {
+                var dir = System.IO.Path.GetDirectoryName(RememberFilePath);
+                if (!string.IsNullOrEmpty(dir) && !System.IO.Directory.Exists(dir))
+                {
+                    System.IO.Directory.CreateDirectory(dir);
+                }
+
+                if (_remember.Checked)
+                {
+                    System.IO.File.WriteAllLines(RememberFilePath, new[] { _email.TextValue, _password.TextValue });
+                }
+                else
+                {
+                    if (System.IO.File.Exists(RememberFilePath))
+                    {
+                        System.IO.File.Delete(RememberFilePath);
+                    }
+                }
+            }
+            catch
+            {
+                // Bỏ qua lỗi ghi file
+            }
         }
     }
 }

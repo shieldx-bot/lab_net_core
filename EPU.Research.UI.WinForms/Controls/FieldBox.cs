@@ -54,7 +54,16 @@ public class FieldBox : Control
         _box.TextChanged += (_, __) => ClearError();
     }
 
-    public string TextValue => _box.Text.Trim();
+    public string TextValue
+    {
+        get => _box.Text.Trim();
+        set
+        {
+            _box.Text = value ?? string.Empty;
+            ClearError();
+            Invalidate();
+        }
+    }
 
     /// <summary>Cho phép form xóa nội dung sau khi chuyển tab (vd: đăng ký xong → về đăng nhập).</summary>
     public void Reset() { _box.Text = string.Empty; ClearError(); Invalidate(); }

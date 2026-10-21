@@ -33,6 +33,9 @@ public class EditorFieldBox : Control
     public EditorFieldBox(string label, bool required = false, IconId leftIcon = IconId.None,
         string? rightNote = null, IconId rightIcon = IconId.None)
     {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw
+               | ControlStyles.SupportsTransparentBackColor, true);
         Label = label;
         Required = required;
         LeftIcon = leftIcon;
@@ -130,6 +133,9 @@ public class EditorSelectBox : Control
 
     public EditorSelectBox(string label, bool required, IEnumerable<string> options, int initial = 0)
     {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+               | ControlStyles.UserPaint | ControlStyles.ResizeRedraw
+               | ControlStyles.SupportsTransparentBackColor, true);
         Label = label;
         Required = required;
         Options = new List<string>(options);
