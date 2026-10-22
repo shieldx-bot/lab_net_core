@@ -28,9 +28,14 @@ public class PublicationApprovalControl : UserControl, INavigatable
     private readonly FlatButton _btnReject = new();
     private readonly FlatButton _btnRevise = new();
     private readonly FlatButton _btnDiff = new();
+    private readonly FlatButton _btnOpenDetail = new();
 
     public event EventHandler<string>? StatusHint;
     public event Action<string>? OpenDiffRequested;
+
+    /// <summary>"Mở hồ sơ chi tiết" → HomeForm chuyển sang Hồ sơ Ấn phẩm (Màn hình 4).
+    /// Tham số: mã hồ sơ PUB-... của bài đang chọn trong hàng chờ.</summary>
+    public event Action<string>? OpenDetailRequested;
 
     private readonly List<ApprovalQueueItem> _items = new();
     private int _selectedIndex = 0;
@@ -204,7 +209,14 @@ public class PublicationApprovalControl : UserControl, INavigatable
         _btnDiff.TextColor = Color.White;
         _btnDiff.Size = new Size(180, 34);
 
-        actionRow.Controls.AddRange(new Control[] { _btnApprove, _btnRevise, _btnReject, _btnDiff });
+        _btnOpenDetail.Text = "Mở hồ sơ chi tiết";
+        _btnOpenDetail.TextFont = SmallBd;
+        _btnOpenDetail.Fill = Color.White;
+        _btnOpenDetail.BorderColor = Border;
+        _btnOpenDetail.TextColor = TextSecond;
+        _btnOpenDetail.Size = new Size(158, 34);
+
+        actionRow.Controls.AddRange(new Control[] { _btnApprove, _btnRevise, _btnReject, _btnDiff, _btnOpenDetail });
         bottomBar.Controls.Add(_txtReviewerNote);
         bottomBar.Controls.Add(actionRow);
 
@@ -249,6 +261,14 @@ public class PublicationApprovalControl : UserControl, INavigatable
             var cur = CurrentItem;
             OpenDiffRequested?.Invoke(cur.Code);
             StatusHint?.Invoke(this, $"Mở trình so sánh phiên bản (Diff Viewer) cho {cur.Code}");
+        };
+
+        // Liên kết chéo Màn hình 8 → 4: xem hồ sơ ấn phẩm chi tiết của bài đang thẩm định
+        _btnOpenDetail.Clicked += (_, _) =>
+        {
+            var cur = CurrentItem;
+            OpenDetailRequested?.Invoke(cur.Code);
+            StatusHint?.Invoke(this, $"Mở Hồ sơ ấn phẩm chi tiết {cur.Code} — FR-PUB-05/06");
         };
     }
 

@@ -462,6 +462,33 @@ public static class DemoPublicationStore
         return Records.FirstOrDefault(r => r.Summary.PubId == pubId);
     }
 
+    /// <summary>
+    /// Tìm bản ghi theo mã định danh dạng chuỗi (liên kết chéo giữa các màn hình):
+    /// DOI (10.1109/...), mã hồ sơ (PUB-2026-...) hoặc khớp tiêu đề tương đối.
+    /// Dùng cho Màn hình 7 (Hồ sơ nhà khoa học) → Màn hình 4 (Hồ sơ ấn phẩm).
+    /// </summary>
+    public static DemoPublicationRecord? FindRecord(string identifier)
+    {
+        if (string.IsNullOrWhiteSpace(identifier)) return null;
+
+        // 1. Khớp chính xác DOI
+        var byDoi = Records.FirstOrDefault(r =>
+            r.Doi is not null && r.Doi.Equals(identifier.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (byDoi is not null) return byDoi;
+
+        // 2. Khớp mã hồ sơ PUB-xxxx nếu Summary có chứa (dựa trên số hồ sơ demo)
+        var byCode = Records.FirstOrDefault(r =>
+            r.Summary.PubId.ToString().StartsWith(identifier.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (byCode is not null) return byCode;
+
+        // 3. Khớp tương đối theo tiêu đề (nhiều từ trùng nhau nhất)
+        var words = identifier.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return null;
+        return Records.OrderByDescending(r =>
+                words.Count(w => r.Summary.Title.Contains(w, StringComparison.OrdinalIgnoreCase)))
+            .FirstOrDefault(r => words.Count(w => r.Summary.Title.Contains(w, StringComparison.OrdinalIgnoreCase)) >= Math.Max(2, words.Length / 2));
+    }
+
     public static IReadOnlyList<DemoPublicationRecord> GetAllRecords()
     {
         return Records;

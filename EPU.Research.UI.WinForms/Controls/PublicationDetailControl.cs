@@ -145,13 +145,14 @@ public class PublicationDetailControl : UserControl, INavigatable
         _scroll.Resize += (_, _) => Reflow();
     }
 
-    /// <summary>Nhận tham số điều hướng: Guid pubId / DemoPublicationRecord / PublicationCardModel.</summary>
+    /// <summary>Nhận tham số điều hướng: Guid pubId / DemoPublicationRecord / chuỗi DOI hoặc mã hồ sơ / PublicationCardModel.</summary>
     public void OnNavigatedTo(object? parameter = null)
     {
         DemoPublicationRecord? target = parameter switch
         {
             Guid id => DemoPublicationStore.FindRecord(id),
             DemoPublicationRecord rec => rec,
+            string code => DemoPublicationStore.FindRecord(code),
             _ => null
         };
 

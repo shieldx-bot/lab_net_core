@@ -24,6 +24,9 @@ public class NotificationsFeedbackControl : UserControl, INavigatable
 
     private NotificationItem? _selectedNotification;
 
+    /// <summary>Gợi ý trạng thái cho StatusBar của HomeForm.</summary>
+    public event EventHandler<string>? StatusHint;
+
     private readonly List<NotificationItem> _notifications = new()
     {
         new NotificationItem
@@ -186,6 +189,7 @@ public class NotificationsFeedbackControl : UserControl, INavigatable
         {
             foreach (var n in _notifications) n.IsUnread = false;
             ApplyFilter();
+            StatusHint?.Invoke(this, "Đã đánh dấu toàn bộ thông báo là đã đọc — FR-NOTIF-01");
         };
 
         filterBar.Controls.AddRange(new Control[] { _cboCategory, _cboStatus, btnMarkAllRead });
@@ -424,6 +428,7 @@ public class NotificationsFeedbackControl : UserControl, INavigatable
 
         RenderThread(item.Thread);
         _listPanel.Invalidate(true);
+        StatusHint?.Invoke(this, $"Đang xem thông báo: {item.Title} — FR-NOTIF-01");
     }
 
     private void RenderThread(List<FeedbackReply> thread)
@@ -511,6 +516,7 @@ public class NotificationsFeedbackControl : UserControl, INavigatable
         _selectedNotification.Thread.Add(newReply);
         _txtReply.Clear();
         RenderThread(_selectedNotification.Thread);
+        StatusHint?.Invoke(this, "Đã gửi phản hồi vào luồng trao đổi thẩm định — FR-NOTIF-01");
     }
 
     private class NotificationItem

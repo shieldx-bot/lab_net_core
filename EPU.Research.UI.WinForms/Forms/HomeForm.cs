@@ -330,6 +330,8 @@ public class HomeForm : Form
         var profile = AppSession.GetService<ProfileControl>() ?? new ProfileControl();
         profile.StatusHint += (_, hint) => _status.SetHint(hint);
         profile.NewPubRequested += () => SwitchView(NavView.Editor);
+        // Liên kết chéo Màn hình 7 → 4: click "Chi tiết" trên danh sách ấn phẩm của hồ sơ
+        profile.PublicationDetailRequested += (_, pubId) => SwitchView(NavView.Detail, pubId);
         return profile;
     }
 
@@ -337,54 +339,71 @@ public class HomeForm : Form
     private PublicationApprovalControl CreateApprovalView()
     {
         var approval = new PublicationApprovalControl();
+        approval.StatusHint += (_, hint) => _status.SetHint(hint);
         approval.OpenDiffRequested += code =>
         {
             using var dlg = new VersionDiffViewerDialog(code);
             dlg.ShowDialog(this);
         };
+        // Liên kết chéo Màn hình 8 → 4: mở Hồ sơ ấn phẩm chi tiết của bài đang thẩm định
+        approval.OpenDetailRequested += code => SwitchView(NavView.Detail, code);
         return approval;
     }
 
     /// <summary>Tạo view Báo cáo & Thống kê NCKH (Màn hình 9 — screen_09).</summary>
     private ReportingAnalyticsControl CreateReportingView()
     {
-        return new ReportingAnalyticsControl();
+        var reporting = new ReportingAnalyticsControl();
+        reporting.StatusHint += (_, hint) => _status.SetHint(hint);
+        return reporting;
     }
 
     /// <summary>Tạo view Cấu hình thuật toán xếp hạng MCDA (Màn hình 10 — screen_10).</summary>
     private AlgorithmConfigControl CreateAlgorithmConfigView()
     {
-        return new AlgorithmConfigControl();
+        var config = new AlgorithmConfigControl();
+        config.StatusHint += (_, hint) => _status.SetHint(hint);
+        return config;
     }
 
     /// <summary>Tạo view Quản lý Đề tài & Dự án NCKH (Màn hình 11 — screen_11).</summary>
     private ProjectsManagementControl CreateProjectsView()
     {
-        return new ProjectsManagementControl();
+        var projects = new ProjectsManagementControl();
+        projects.StatusHint += (_, hint) => _status.SetHint(hint);
+        return projects;
     }
 
     /// <summary>Tạo view Sở hữu trí tuệ & Chuyển giao công nghệ (Màn hình 12 — screen_12).</summary>
     private PatentsTechTransferControl CreatePatentsView()
     {
-        return new PatentsTechTransferControl();
+        var patents = new PatentsTechTransferControl();
+        patents.StatusHint += (_, hint) => _status.SetHint(hint);
+        return patents;
     }
 
     /// <summary>Tạo view Cổng kết nối Giảng viên & Sinh viên NCKH (Màn hình 13 — screen_13).</summary>
     private AdvisorStudentMatchingControl CreateAdvisorMatchingView()
     {
-        return new AdvisorStudentMatchingControl();
+        var advisor = new AdvisorStudentMatchingControl();
+        advisor.StatusHint += (_, hint) => _status.SetHint(hint);
+        return advisor;
     }
 
     /// <summary>Tạo view Tính đổi giờ chuẩn NCKH & Khen thưởng (Màn hình 14 — screen_14).</summary>
     private WorkloadIncentiveControl CreateWorkloadView()
     {
-        return new WorkloadIncentiveControl();
+        var workload = new WorkloadIncentiveControl();
+        workload.StatusHint += (_, hint) => _status.SetHint(hint);
+        return workload;
     }
 
     /// <summary>Tạo view Thông báo & Phản hồi thẩm định (Màn hình 15 — screen_15).</summary>
     private NotificationsFeedbackControl CreateNotificationsView()
     {
-        return new NotificationsFeedbackControl();
+        var notifications = new NotificationsFeedbackControl();
+        notifications.StatusHint += (_, hint) => _status.SetHint(hint);
+        return notifications;
     }
 
     /// <summary>Tạo view Quản lý người dùng & Phân quyền (FR-USER-01..04).</summary>

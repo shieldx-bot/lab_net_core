@@ -41,6 +41,10 @@ public class ProfileControl : UserControl, INavigatable
     /// <summary>"Khai báo ấn phẩm mới" → HomeForm chuyển sang Trình biên soạn (Màn hình 5).</summary>
     public event Action? NewPubRequested;
 
+    /// <summary>Click "Chi tiết" trên danh sách ấn phẩm → HomeForm chuyển sang Hồ sơ ấn phẩm (Màn hình 4).
+    /// Tham số: mã định danh ấn phẩm (DOI hoặc mã hồ sơ PUB-...).</summary>
+    public event EventHandler<string>? PublicationDetailRequested;
+
     public ProfileControl()
     {
         Dock = DockStyle.Fill;
@@ -92,8 +96,11 @@ public class ProfileControl : UserControl, INavigatable
         _chart.Hint += h => StatusHint?.Invoke(this, h);
         _mcda.Hint += h => StatusHint?.Invoke(this, h);
         _pubs.Hint += h => StatusHint?.Invoke(this, h);
-        _pubs.DetailRequested += id => StatusHint?.Invoke(this,
-            $"Mở Hồ sơ ấn phẩm chi tiết — {id} (FR-PUB-05/06)");
+        _pubs.DetailRequested += id =>
+        {
+            StatusHint?.Invoke(this, $"Mở Hồ sơ ấn phẩm chi tiết — {id} (FR-PUB-05/06)");
+            PublicationDetailRequested?.Invoke(this, id);
+        };
         _team.Hint += h => StatusHint?.Invoke(this, h);
         _projects.Hint += h => StatusHint?.Invoke(this, h);
         _ip.Hint += h => StatusHint?.Invoke(this, h);
