@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EPU.Research.UI.WinForms.Data;
+using EPU.Research.UI.WinForms.Services;
 using EPU.Research.UI.WinForms.Theme;
 using static EPU.Research.UI.WinForms.Theme.EpuTheme;
 
@@ -107,19 +111,27 @@ public class PublicationDetailControl : UserControl, INavigatable
                 "Chỉnh sửa bài (Smart DOI) — chỉ Tác giả/Admin (FR-PUB-06, RBAC tầng BLL) — mở Màn hình 5");
             EditRequested?.Invoke();
         };
-        _ribbon.ExportPdfClicked += () => StatusHint?.Invoke(this,
-            $"Xuất bản tóm tắt PDF cho {_model.ProfileCode} — FR-REPORT-02 (đang phát triển theo lộ trình)");
+        _ribbon.ExportPdfClicked += () => ExportSummaryPdf();
         _ribbon.Hint += h => StatusHint?.Invoke(this, h);
 
-        // ----- Tác động / liên kết học thuật -----
+        // ----- Tác động / liên kết học thuật (mở trình duyệt thật) -----
         _impact.LinkClicked += title =>
         {
             if (title.StartsWith("Crossref", StringComparison.OrdinalIgnoreCase))
+            {
                 StatusHint?.Invoke(this, $"Crossref: siêu dữ liệu khớp 100% (HTTP 200) — {_model.ProfileCode}");
+                OpenBrowser($"https://api.crossref.org/works/{Uri.EscapeDataString(_model.Doi ?? "")}");
+            }
             else if (title.Contains("IEEE", StringComparison.OrdinalIgnoreCase))
+            {
                 StatusHint?.Invoke(this, "Mở IEEE Xplore Digital Library trong trình duyệt mặc định");
+                OpenBrowser($"https://ieeexplore.ieee.org/search/searchresult.jsp?action=search&newSearch=true&queryText={Uri.EscapeDataString(_model.TitleEn)}");
+            }
             else
-                StatusHint?.Invoke(this, "Mở hồ sơ trích dẫn Google Scholar");
+            {
+                StatusHint?.Invoke(this, "Mở hồ sơ trích dẫn Google Scholar trong trình duyệt mặc định");
+                OpenBrowser($"https://scholar.google.com/scholar?q={Uri.EscapeDataString(string.IsNullOrWhiteSpace(_model.Doi) ? _model.TitleEn : _model.Doi)}");
+            }
         };
 
         // ----- Xem trước bản thảo -----
@@ -138,8 +150,7 @@ public class PublicationDetailControl : UserControl, INavigatable
             "Tải bộ dữ liệu HIL (.csv, 14.2 MB) — FR-DATA-02 (đang phát triển theo lộ trình)");
         _citationBar.StarClicked += () => StatusHint?.Invoke(this,
             $"Đã lưu {_model.ProfileCode} vào danh mục quan tâm — FR-FAV-01");
-        _citationBar.PdfClicked += () => StatusHint?.Invoke(this,
-            $"Tải toàn văn PDF {_model.PdfDownloadLabel} — FR-PUB-05 (đang phát triển theo lộ trình)");
+        _citationBar.PdfClicked += () => ExportSummaryPdf();
 
         Resize += (_, _) => Reflow();
         _scroll.Resize += (_, _) => Reflow();
@@ -264,6 +275,89 @@ public class PublicationDetailControl : UserControl, INavigatable
         finally
         {
             _scroll.ResumeLayout(true);
+        }
+    }
+
+    /// <summary>
+    /// Xuất bản tóm tắt PDF kèm chuỗi ký số SHA-256 (FR-REPORT-02) — EpuPdfExporter,
+    /// hiển thị đầy đủ dấu tiếng Việt qua font TrueType nhúng.
+    /// </summary>
+    private void ExportSummaryPdf()
+    {
+        using var dlg = new SaveFileDialog
+        {
+            Filter = "Tài liệu PDF (*.pdf)|*.pdf",
+            FileName = $"EPU_Pub_{_model.ProfileCode}.pdf",
+            Title = "Xuất hồ sơ ấn phẩm PDF (ký số SHA-256)"
+        };
+        if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+
+        try
+        {
+            var sections = new List<PdfSection>
+            {
+                new()
+                {
+                    Heading = "1. Thông tin định danh",
+                    Fields = new[]
+                    {
+                        ("Mã hồ sơ EPU:", _model.ProfileCode),
+                        ("Tựa đề EN:", _model.TitleEn),
+                        ("Tựa đề VI:", _model.TitleVi),
+                        ("Tạp chí / Hội thảo:", _model.Venue),
+                        ("Nhà xuất bản:", _model.Publisher),
+                        ("DOI:", _model.Doi ?? "— chưa gắn DOI —"),
+                        ("Hạng CSDL:", _model.QuartileBadge),
+                        ("Chỉ số:", _model.MetricsBadge)
+                    }
+                },
+                new()
+                {
+                    Heading = "2. Hội đồng tác giả & vai trò",
+                    Fields = _model.Authors.Select(a => (a.Name + ":", $"{a.Role} — {a.Unit}")).ToArray()
+                },
+                new()
+                {
+                    Heading = "3. Phân định CRediT & quy đổi QĐ 412",
+                    Paragraphs = new[] { _model.CreditSummary }
+                },
+                new()
+                {
+                    Heading = "4. Tóm tắt học thuật (EN)",
+                    Paragraphs = new[] { _model.AbstractEn }
+                },
+                new()
+                {
+                    Heading = "5. Tóm tắt học thuật (VI)",
+                    Paragraphs = new[] { _model.AbstractVi }
+                }
+            };
+
+            var result = EpuPdfExporter.Export(dlg.FileName,
+                "EPU Research Hub — Hồ sơ Ấn phẩm " + _model.ProfileCode,
+                _model.TitleEn, $"Hồ sơ {_model.ProfileCode} — {_model.Venue}",
+                sections, footerNote: "Tài liệu xuất tự động từ EPU Research Hub — giá trị đối soát dựa trên chuỗi ký số SHA-256 nêu trên.");
+
+            StatusHint?.Invoke(this,
+                $"Đã xuất PDF: {result.FilePath} ({result.Pages} trang) — chuỗi ký số {result.Sha256[..16]}…");
+        }
+        catch (Exception ex)
+        {
+            StatusHint?.Invoke(this, $"Lỗi xuất PDF: {ex.Message}");
+        }
+    }
+
+    /// <summary>Mở URL trong trình duyệt mặc định (Google Scholar / Crossref / IEEE Xplore).</summary>
+    private void OpenBrowser(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url) || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = uri.AbsoluteUri, UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            StatusHint?.Invoke(this, $"Không mở được trình duyệt: {ex.Message}");
         }
     }
 

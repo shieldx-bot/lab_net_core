@@ -312,6 +312,8 @@ public class HomeForm : Form
         var editor = AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl();
         editor.StatusHint += (_, hint) => _status.SetHint(hint);
         editor.CancelRequested += () => SwitchView(NavView.Search);
+        // Liên kết chéo Màn hình 5 → 4: "Xem trước hồ sơ" mở Hồ sơ ấn phẩm chi tiết
+        editor.PreviewRequested += () => SwitchView(NavView.Detail, editor.CurrentDoiOrTitle);
         return editor;
     }
 

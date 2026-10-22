@@ -232,9 +232,52 @@ public static class EditorDraftBuilder
     }
 
     /// <summary>
-    /// Bản nháp "chưa nạp" — trạng thái ban đầu khi mở form (chưa fetch DOI,
-    /// chưa có tiêu đề/tác giả) để mô phỏng luồng người dùng nhập liệu.
+    /// Nạp bản nháp từ siêu dữ liệu DOI (Crossref thật hoặc Local Cache — FR-PUB-01):
+    /// điền metadata, chia đều tỷ lệ tác giả 100% và chuẩn hóa vai trò CRediT theo 14 vai trò chuẩn.
     /// </summary>
+    public static EditorDraftModel FromDoiMetadata(Services.DoiMetadata meta)
+    {
+        var d = BuildEmpty();
+        d.DoiFetched = true;
+        d.Doi = meta.Doi;
+        d.Url = $"https://doi.org/{meta.Doi}";
+        d.TitleEn = meta.Title;
+        d.Journal = meta.Journal;
+        d.Publisher = meta.Publisher;
+        d.Year = meta.Year > 1900 ? meta.Year.ToString() : DateTime.Now.Year.ToString();
+        d.VolumeIssue = $"{(string.IsNullOrEmpty(meta.Volume) ? "—" : "Vol." + meta.Volume)} / {(string.IsNullOrEmpty(meta.Issue) ? "—" : "No." + meta.Issue)}";
+        d.Pages = string.IsNullOrEmpty(meta.Pages) ? "—" : meta.Pages.Replace("-", " - ");
+        d.AbstractEn = meta.Source == "Crossref"
+            ? "(Abstract được trích từ Crossref — bấm vào đây để hiệu đính trước khi nộp.)"
+            : "";
+        d.Keywords = new List<string>();
+
+        var authors = meta.Authors.Length > 0
+            ? meta.Authors
+            : new[] { "PGS.TS. Nguyễn Văn A" };
+        int pct = 100 / authors.Length;
+        int rem = 100 - pct * authors.Length;
+        var firstRoles = new[] { "Conceptualization", "Methodology", "Writing – original draft" };
+        var otherRoles = new[] { "Investigation", "Validation" };
+        for (int i = 0; i < authors.Length; i++)
+        {
+            int p = pct + (i == 0 ? rem : 0);
+            d.Authors.Add(new AuthorRowModel
+            {
+                FullName = authors[i],
+                Badge = i == 0 ? "FIRST AUTHOR" : null,
+                Percent = p,
+                Hours = Math.Round(p * 2.5, 1),
+                Money = p * 400_000,
+                CreditRoles = (i == 0 ? firstRoles : otherRoles).ToList()
+            });
+        }
+        d.Attachments = BuildDefault().Attachments;
+        return d;
+    }
+
+    /// <summary>Bản nháp "chưa nạp" — trạng thái ban đầu khi mở form (chưa fetch DOI,
+    /// chưa có tiêu đề/tác giả) để mô phỏng luồng người dùng nhập liệu.</summary>
     public static EditorDraftModel BuildEmpty() => new()
     {
         DoiFetched = false,

@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EPU.Research.UI.WinForms.Data;
+using EPU.Research.UI.WinForms.Services;
 using EPU.Research.UI.WinForms.Theme;
 using static EPU.Research.UI.WinForms.Theme.EpuFonts;
 using static EPU.Research.UI.WinForms.Theme.EpuTheme;
@@ -101,8 +103,7 @@ public class RankingControl : UserControl, INavigatable
         _table.ProfileRequested += e => StatusHint?.Invoke(this,
             $"Hồ sơ nhà khoa học: {e.Name} • {e.EmployeeId} • ORCID {e.Orcid} — FR-USER-03");
         _table.ProfileRequested += e => ProfileRequested?.Invoke(e);
-        _table.ExportRowRequested += e => StatusHint?.Invoke(this,
-            $"Xuất Phiếu điểm PDF & Ký số — {e.Name} (FR-REPORT-02)");
+        _table.ExportRowRequested += ExportScoreSheetPdf;
         _table.LayoutInvalidated += Reflow;
 
         _scroll.Resize += (_, _) => Reflow();
@@ -171,6 +172,78 @@ public class RankingControl : UserControl, INavigatable
         dlg.Hint += h => StatusHint?.Invoke(this, h);
         dlg.ShowDialog(FindForm());
     }
+
+    /// <summary>
+    /// Xuất Phiếu điểm MCDA PDF & ký số SHA-256 (FR-REPORT-02) — EpuPdfExporter:
+    /// định danh, 5 tiêu chí chuẩn hóa × trọng số hiện hành, bảng công trình đối soát.
+    /// </summary>
+    private void ExportScoreSheetPdf(RankingEntry entry)
+    {
+        using var dlg = new SaveFileDialog
+        {
+            Filter = "Tài liệu PDF (*.pdf)|*.pdf",
+            FileName = $"EPU_ScoreSheet_{entry.EmployeeId}.pdf",
+            Title = "Xuất Phiếu điểm MCDA (ký số SHA-256)"
+        };
+        if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+
+        try
+        {
+            var w = _weights.Normalized;
+            var sections = new List<PdfSection>
+            {
+                new()
+                {
+                    Heading = "1. Định danh",
+                    Fields = new[]
+                    {
+                        ("Họ và tên:", entry.Name),
+                        ("Đơn vị:", entry.Department),
+                        ("Mã nhân sự:", entry.EmployeeId),
+                        ("ORCID:", string.IsNullOrEmpty(entry.Orcid) ? "—" : entry.Orcid),
+                        ("Hạng chính thức QĐ 412:", $"#{entry.OfficialRank}"),
+                        ("Hạng Sandbox (trọng số hiện hành):", $"#{entry.SandboxRank}"),
+                        ("Điểm MCDA:", entry.SandboxScore.ToString("0.00"))
+                    }
+                },
+                new()
+                {
+                    Heading = "2. Phân rã 5 tiêu chí (S i × trọng số)",
+                    Fields = new[]
+                    {
+                        ("α • Số lượng (S_quant):", $"{entry.Norm.Quant:0.00} × {w.Quant:0.00} = {w.Quant * entry.Norm.Quant:0.00} pt"),
+                        ("β • Chất lượng (S_qual):", $"{entry.Norm.Qual:0.00} × {w.Qual:0.00} = {w.Qual * entry.Norm.Qual:0.00} pt"),
+                        ("γ • Trích dẫn (S_cit):", $"{entry.Norm.Cit:0.00} × {w.Cit:0.00} = {w.Cit * entry.Norm.Cit:0.00} pt"),
+                        ("δ • Vai trò tác giả (S_role):", $"{entry.Norm.Role:0.00} × {w.Role:0.00} = {w.Role * entry.Norm.Role:0.00} pt"),
+                        ("ε • Tính mới (S_rec):", $"{entry.Norm.Rec:0.00} × {w.Rec:0.00} = {w.Rec * entry.Norm.Rec:0.00} pt"),
+                        ("Hệ số kiểm toán:", entry.AuditFactor.ToString("0.00000"))
+                    }
+                },
+                new()
+                {
+                    Heading = "3. Bảng công trình đối soát minh chứng",
+                    Fields = DemoRankingData.BuildEvidence(entry).Select(ev =>
+                        ($"[{ev.Code}] {Cut(ev.Title, 66)}:",
+                         $"{ev.Source} {ev.Year} • {ev.QuartileDetail} • {ev.Role} • {ev.CreditPercent}% • {ev.Points:0.00} pt"))
+                        .ToArray()
+                }
+            };
+
+            var result = EpuPdfExporter.Export(dlg.FileName,
+                "EPU Research Hub — Phiếu điểm MCDA", entry.Name,
+                $"Phiếu điểm {entry.Name} ({entry.EmployeeId}) — trọng số α{w.Quant:0.00} β{w.Qual:0.00} γ{w.Cit:0.00} δ{w.Role:0.00} ε{w.Rec:0.00}",
+                sections, footerNote: "Phiếu điểm xuất theo QĐ 412/QĐ-ĐHĐL — FR-RANK-04/05, đối soát bằng chuỗi ký số SHA-256.");
+
+            StatusHint?.Invoke(this,
+                $"Đã xuất Phiếu điểm: {result.FilePath} ({result.Pages} trang) — chuỗi ký số {result.Sha256[..16]}…");
+        }
+        catch (Exception ex)
+        {
+            StatusHint?.Invoke(this, $"Lỗi xuất Phiếu điểm PDF: {ex.Message}");
+        }
+    }
+
+    private static string Cut(string s, int max) => s.Length <= max ? s : s[..max] + "…";
 
     // ------------------------------------------------------------------
     // Bố cục responsive (giống PublicationEditorControl)

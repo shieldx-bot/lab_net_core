@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using EPU.Research.Application.DTOs;
 using EPU.Research.Application.Services;
 using EPU.Research.Domain.Enums;
+using EPU.Research.UI.WinForms.Services;
 using EPU.Research.UI.WinForms.Theme;
 using static EPU.Research.UI.WinForms.Theme.EpuTheme;
 
@@ -63,6 +64,7 @@ public class PublicationSearchControl : UserControl, INavigatable
     /// <summary>Các ấn phẩm đang được tích chọn trên trang hiện tại (thanh tác vụ hàng loạt).</summary>
     public IReadOnlyCollection<Guid> SelectedIds => _selectedIds;
     private readonly IPublicationService? _publicationService;
+    private PagedResult<PublicationSummaryDto>? _lastResult;
 
     public PublicationSearchControl(IPublicationService? publicationService = null)
     {
@@ -80,8 +82,7 @@ public class PublicationSearchControl : UserControl, INavigatable
         SuspendLayout();
 
         // 0. Page header (breadcrumb + tiêu đề + xuất Excel/BibTeX/làm mới)
-        _pageHeader.ExportExcelRequested += (_, _) => StatusHint?.Invoke(this,
-            "Xuất Excel (.xlsx) toàn bộ kết quả lọc — FR-REPORT-02 (đang phát triển theo lộ trình)");
+        _pageHeader.ExportExcelRequested += (_, _) => _ = ExportFilteredCsvAsync();
         _pageHeader.ExportBibtexRequested += (_, _) => ExportBibtexBulk();
         _pageHeader.RefreshRequested += (_, _) =>
         {
@@ -111,8 +112,7 @@ public class PublicationSearchControl : UserControl, INavigatable
         // Bulk action bar (Dock Top — nằm dưới header strip, ẩn khi chưa chọn)
         _bulkBar.ExportApaRequested += (_, _) => ExportBulkCitations(isApa: true);
         _bulkBar.ExportBibtexRequested += (_, _) => ExportBulkCitations(isApa: false);
-        _bulkBar.ExportPdfRequested += (_, _) => StatusHint?.Invoke(this,
-            $"Xuất PDF tổng quan cho {_selectedIds.Count} ấn phẩm — FR-REPORT-02 (đang phát triển theo lộ trình)");
+        _bulkBar.ExportPdfRequested += (_, _) => ExportSelectedPdf();
         _bulkBar.ClearSelectionRequested += (_, _) => ClearSelection();
         _pnlResultsCanvas.Controls.Add(_bulkBar);
 
@@ -147,6 +147,161 @@ public class PublicationSearchControl : UserControl, INavigatable
         Controls.Add(_pageHeader);
 
         ResumeLayout(false);
+    }
+
+    /// <summary>
+    /// Xuất toàn bộ kết quả lọc hiện hành ra CSV (mở trực tiếp bằng Excel — FR-REPORT-02):
+    /// ưu tiên dịch vụ BLL, lỗi mạng → kho demo; giới hạn 500 dòng bảo đảm hiệu năng.
+    /// </summary>
+    private async Task ExportFilteredCsvAsync()
+    {
+        var criteria = _filterRail.GetCriteria();
+        const int exportPageSize = 100;
+        const int maxRows = 500;
+
+        var rows = new List<PublicationSummaryDto>();
+        try
+        {
+            for (int page = 1; rows.Count < maxRows; page++)
+            {
+                var filter = criteria.ToSearchFilter(page, exportPageSize, _currentSort);
+                PagedResult<PublicationSummaryDto>? result = null;
+                bool offline = false;
+
+                var service = _publicationService ?? AppSession.GetService<IPublicationService>();
+                if (service is not null)
+                {
+                    try { result = await service.SearchAsync(AppSession.CurrentUser?.UserId, filter, CancellationToken.None); }
+                    catch { offline = true; }
+                }
+                else offline = true;
+
+                if (offline || result is null)
+                    result = DemoPublicationStore.Search(filter, criteria.Quartiles, criteria.PubTypes,
+                        criteria.DepartmentName, criteria.AuthorRole);
+
+                if (result.Items.Count == 0) break;
+                rows.AddRange(result.Items);
+                if (rows.Count >= result.TotalCount || page * exportPageSize >= result.TotalCount) break;
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusHint?.Invoke(this, $"Lỗi thu thập dữ liệu xuất CSV: {ex.Message}");
+            return;
+        }
+
+        if (rows.Count == 0)
+        {
+            StatusHint?.Invoke(this, "Không có kết quả để xuất — hãy nới bộ lọc rồi thử lại");
+            return;
+        }
+
+        using var dlg = new SaveFileDialog
+        {
+            Filter = "CSV mở bằng Excel (*.csv)|*.csv",
+            FileName = $"EPU_SearchExport_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+            Title = "Xuất kết quả tra cứu (.csv — Excel mở trực tiếp được)"
+        };
+        if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+
+        try
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Ma ho so;Tua de;Loai;Tap chi/Hoi thao;Hang;Nam;Trich dan;Tac gia");
+            foreach (var r in rows)
+            {
+                sb.Append(r.PubId).Append(';')
+                  .Append(EscapeCsv(r.Title)).Append(';')
+                  .Append(EscapeCsv(r.PubType.ToString())).Append(';')
+                  .Append(EscapeCsv(r.VenueName)).Append(';')
+                  .Append(r.VenueQuartile?.ToString() ?? "N/A").Append(';')
+                  .Append(r.PublicationYear).Append(';')
+                  .Append(r.CitationCount).Append(';')
+                  .Append(EscapeCsv(r.AuthorsBrief)).AppendLine();
+            }
+            // UTF-8 BOM để Excel nhận dấu tiếng Việt
+            System.IO.File.WriteAllText(dlg.FileName, sb.ToString(), new System.Text.UTF8Encoding(true));
+            StatusHint?.Invoke(this, $"Đã xuất {rows.Count} ấn phẩm ra {dlg.FileName} — FR-REPORT-02");
+        }
+        catch (Exception ex)
+        {
+            StatusHint?.Invoke(this, $"Lỗi ghi file CSV: {ex.Message}");
+        }
+    }
+
+    /// <summary>Ẩn ký tự đặc biệt CSV (dấu ; và xuống dòng).</summary>
+    private static string EscapeCsv(string s) =>
+        s.Contains(';') || s.Contains('"') || s.Contains('\n') ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+
+    /// <summary>
+    /// Xuất PDF tổng quan cho các ấn phẩm đang tích chọn (FR-REPORT-02) —
+    /// chưa chọn gì thì dùng trang hiện tại; mỗi ấn phẩm một mục kèm DOI + trích dẫn.
+    /// </summary>
+    private void ExportSelectedPdf()
+    {
+        var ids = _selectedIds.Count > 0
+            ? _selectedIds.ToList()
+            : (_lastResult?.Items.Select(i => i.PubId).ToList() ?? new List<Guid>());
+
+        var records = ids.Select(id => DemoPublicationStore.FindRecord(id))
+                         .Where(r => r is not null).Cast<DemoPublicationRecord>().ToList();
+        if (records.Count == 0)
+        {
+            StatusHint?.Invoke(this, "Không tìm thấy hồ sơ để xuất PDF — hãy tích chọn ấn phẩm trước");
+            return;
+        }
+
+        using var dlg = new SaveFileDialog
+        {
+            Filter = "Tài liệu PDF (*.pdf)|*.pdf",
+            FileName = $"EPU_BulkExport_{DateTime.Now:yyyyMMdd_HHmm}.pdf",
+            Title = "Xuất PDF tổng quan ấn phẩm (ký số SHA-256)"
+        };
+        if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+
+        try
+        {
+            var sections = new List<PdfSection>
+            {
+                new()
+                {
+                    Heading = "Danh sách ấn phẩm xuất khẩu",
+                    Paragraphs = new[]
+                    {
+                        $"Tổng cộng: {records.Count} ấn phẩm  •  Bộ lọc: {_filterRail.Keyword}  •  " +
+                        $"Thời điểm xuất: {DateTime.Now:dd/MM/yyyy HH:mm}"
+                    }
+                },
+                new()
+                {
+                    Heading = "1. Bảng thông tin rút gọn",
+                    Fields = records.Select((r, i) =>
+                        ($"{i + 1}. [{r.Summary.VenueQuartile?.ToString() ?? "N/A"}] {r.Summary.Title}:",
+                         $"{r.Summary.VenueName} ({r.Summary.PublicationYear}) — DOI: {r.Doi ?? "—"} — {r.Summary.CitationCount} trích dẫn"))
+                        .ToArray()
+                },
+                new()
+                {
+                    Heading = "2. Danh mục APA 7th",
+                    Paragraphs = records.Select(r => CitationFormatter.FormatApa(
+                        r.Summary.Title, r.Summary.VenueName, r.Summary.PublicationYear,
+                        r.Summary.AuthorsBrief, r.Volume, r.Issue, r.Pages, r.Doi, r.Summary.PubId)).ToArray()
+                }
+            };
+
+            var result = EpuPdfExporter.Export(dlg.FileName,
+                "EPU Research Hub — Danh mục ấn phẩm", $"Tổng {records.Count} ấn phẩm",
+                "Xuất hàng loạt Tra cứu NCKH", sections,
+                footerNote: "Xuất tự động từ phân hệ Tra cứu NCKH chuyên sâu (Màn hình 3) — FR-REPORT-02.");
+
+            StatusHint?.Invoke(this,
+                $"Đã xuất PDF: {result.FilePath} ({result.Pages} trang, {records.Count} ấn phẩm) — chuỗi ký số {result.Sha256[..16]}…");
+        }
+        catch (Exception ex)
+        {
+            StatusHint?.Invoke(this, $"Lỗi xuất PDF hàng loạt: {ex.Message}");
+        }
     }
 
     /// <summary>
@@ -215,6 +370,7 @@ public class PublicationSearchControl : UserControl, INavigatable
             if (token.IsCancellationRequested) return;
 
             _totalCount = result.TotalCount;
+            _lastResult = result;
             RenderResults(result, stopwatch.Elapsed.TotalSeconds, criteria);
         }
         finally

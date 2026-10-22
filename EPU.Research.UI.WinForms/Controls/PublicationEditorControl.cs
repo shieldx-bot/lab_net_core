@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EPU.Research.UI.WinForms.Data;
+using EPU.Research.UI.WinForms.Services;
 using EPU.Research.UI.WinForms.Theme;
 using static EPU.Research.UI.WinForms.Theme.EpuTheme;
 
@@ -30,11 +31,17 @@ public class PublicationEditorControl : UserControl, INavigatable
 
     private EditorDraftModel _draft = EditorDraftBuilder.BuildDefault();
 
+    /// <summary>Định danh bản nháp hiện tại (DOI hoặc tiêu đề) — dùng khi xem trước ở Màn hình 4.</summary>
+    public string CurrentDoiOrTitle => !string.IsNullOrWhiteSpace(_draft.Doi) ? _draft.Doi : _draft.TitleEn;
+
     /// <summary>Gợi ý trạng thái cho StatusBar của HomeForm.</summary>
     public event EventHandler<string>? StatusHint;
 
     /// <summary>Yêu cầu hủy bỏ — quay về màn Tra cứu (phím Esc cũng dùng cho việc này).</summary>
     public event Action? CancelRequested;
+
+    /// <summary>"Xem trước hồ sơ" → HomeForm chuyển sang Hồ sơ Ấn phẩm chi tiết (Màn hình 4).</summary>
+    public event Action? PreviewRequested;
 
     public PublicationEditorControl()
     {
@@ -82,19 +89,7 @@ public class PublicationEditorControl : UserControl, INavigatable
 
         // ----- Section 1: Ingestion -----
         _ingestion.Hint += h => StatusHint?.Invoke(this, h);
-        _ingestion.FetchDoiClicked += doi =>
-        {
-            // Mô phỏng Crossref fetch: hợp lệ → nạp metadata chuẩn từ builder
-            _draft = EditorDraftBuilder.BuildDefault();
-            _draft.Doi = doi;
-            _draft.Url = $"https://doi.org/{doi}";
-            _draft.DoiFetched = true;
-            ApplyDraft();
-            _ingestion.SetFetchResult(true,
-                $"Đã nạp 100% siêu dữ liệu thành công (0.42s)",
-                $"[✓ DOI Valid: {_draft.Journal}]");
-            StatusHint?.Invoke(this, $"Crossref 200 OK — đã nạp metadata cho DOI: {doi}");
-        };
+        _ingestion.FetchDoiClicked += doi => _ = FetchDoiAsync(doi);
         _ingestion.ParseBibtexClicked += () =>
         {
             _draft = EditorDraftBuilder.ParseBibTeX(_ingestion.BibText);
@@ -118,7 +113,7 @@ public class PublicationEditorControl : UserControl, INavigatable
         _credit.RowMoveUp += i => SwapAuthors(i, i - 1);
         _credit.RowMoveDown += i => SwapAuthors(i, i + 1);
         _credit.RowDelete += i => RemoveAuthor(i);
-        _credit.RowEdit += i => StatusHint?.Invoke(this, $"Chỉnh sửa hồ sơ tác giả: {_draft.Authors[i].FullName}");
+        _credit.RowEdit += i => EditAuthor(i);
         _credit.AddEpuClicked += () => AddAuthor(external: false);
         _credit.AddExternalClicked += () => AddAuthor(external: true);
         _credit.AutoCalcClicked += () =>
@@ -158,7 +153,11 @@ public class PublicationEditorControl : UserControl, INavigatable
         _actionBar.CancelClicked += () => CancelRequested?.Invoke();
         _actionBar.SaveClicked += SaveDraft;
         _actionBar.PreviewClicked += () =>
+        {
+            _metadata.CollectInto(_draft);
             StatusHint?.Invoke(this, "Xem trước hồ sơ dạng chỉ đọc — chuyển sang Hồ sơ chi tiết (Màn hình 4)");
+            PreviewRequested?.Invoke();
+        };
         _actionBar.SubmitClicked += Submit;
 
         _scroll.Resize += (_, _) => Reflow();
@@ -167,6 +166,51 @@ public class PublicationEditorControl : UserControl, INavigatable
 
     /// <summary>Nội dung BibTeX người dùng đang dán (đọc từ vùng dán của Ingestion).</summary>
     private string IngestionBibText() => _ingestion.BibText;
+
+    /// <summary>
+    /// Trích nạp DOI bất đồng bộ (FR-PUB-01): gọi Crossref thật qua CrossrefClient
+    /// (timeout 6s), offline → fallback kho DOI cục bộ; nạp metadata vào toàn bộ biểu mẫu.
+    /// </summary>
+    private async System.Threading.Tasks.Task FetchDoiAsync(string doi)
+    {
+        StatusHint?.Invoke(this, $"Đang kết nối Crossref để trích nạp {doi}...");
+        var meta = await CrossrefClient.ResolveAsync(doi).ConfigureAwait(true);
+
+        _draft = EditorDraftBuilder.FromDoiMetadata(meta);
+        ApplyDraft();
+
+        bool ok = !string.IsNullOrWhiteSpace(meta.Title);
+        _ingestion.SetFetchResult(ok,
+            ok
+                ? $"Đã nạp 100% siêu dữ liệu ({meta.Source}) — {(meta.AuthorsBrief.Length > 0 ? meta.Authors.Length + " tác giả" : "chưa rõ tác giả")}"
+                : "Không phân giải được DOI — kiểm tra lại kết nối/mã DOI",
+            ok ? $"[✓ {meta.Source}: {meta.Journal}]" : "[✗ DOI không khả dụng]");
+        StatusHint?.Invoke(this, ok
+            ? $"Trích nạp {meta.Source} thành công — {Cut(meta.Title, 70)} ({meta.Journal})"
+            : $"Không trích nạp được DOI: {doi} — dùng BibTeX hoặc nhập tay");
+    }
+
+    private static string Cut(string s, int max) => s.Length <= max ? s : s[..max] + "…";
+
+    /// <summary>Mở dialog chỉnh sửa tác giả với 14 vai trò CRediT chuẩn (FR-PUB-01).</summary>
+    private void EditAuthor(int idx)
+    {
+        if (idx < 0 || idx >= _draft.Authors.Count) return;
+        var row = _draft.Authors[idx];
+        StatusHint?.Invoke(this, $"Chỉnh sửa hồ sơ tác giả: {row.FullName} — chọn vai trò CRediT trong 14 vai trò chuẩn");
+
+        using var dlg = new AuthorEditDialog(row, isFirstAuthor: idx == 0);
+        if (dlg.ShowDialog(FindForm()) == DialogResult.OK)
+        {
+            dlg.ApplyTo(row);
+            RefreshCredit();
+            RecalcCompletion();
+            StatusHint?.Invoke(this,
+                $"Đã cập nhật {row.FullName}: {row.Percent:0.#}% • " +
+                $"{string.Join(", ", row.CreditRoles.Take(3))}{(row.CreditRoles.Count > 3 ? "…" : "")} — " +
+                $"tổng CRediT = {_draft.TotalPercent:0.#}%");
+        }
+    }
 
     // ------------------------------------------------------------------
     // Áp dụng / thu thập dữ liệu

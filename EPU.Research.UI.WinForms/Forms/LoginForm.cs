@@ -407,8 +407,15 @@ public class LoginForm : Form
             if (_busy) return;
             ClearErrors();
 
-            string email = isSso ? "namnv@epu.edu.vn" : _email.TextValue;
-            string pass = isSso ? "Epu@2024" : _password.TextValue;
+            // Luồng SSO mô phỏng (FR-USER-02): định danh được IdP trường "trả về" sau redirect.
+            // Khi tích hợp IdP thật (OAuth2/OIDC), thay 2 biến môi trường dưới bằng code flow
+            // EPU_SSO_AUTHORITY → authorize → token → userinfo; giữ nguyên phần còn lại.
+            string email = isSso
+                ? (Environment.GetEnvironmentVariable("EPU_SSO_EMAIL") ?? "namnv@epu.edu.vn")
+                : _email.TextValue;
+            string pass = isSso
+                ? (Environment.GetEnvironmentVariable("EPU_SSO_PASSWORD") ?? "Epu@2024")
+                : _password.TextValue;
 
             if (!isSso)
             {
