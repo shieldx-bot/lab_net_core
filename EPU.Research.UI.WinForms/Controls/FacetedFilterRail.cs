@@ -304,6 +304,27 @@ public class FacetedFilterRail : EpuPanel
             Gfx.FillRR(g, new Rectangle((int)x2 - 8, trackY - 4, 12, 12), 6, Color.White);
             Gfx.DrawRR(g, new Rectangle((int)x2 - 8, trackY - 4, 12, 12), 6, PrimaryCont, 2f);
         };
+        // Kéo núm: chọn núm gần con trỏ nhất rồi cập nhật ô Từ/Đến tương ứng
+        sliderBar.Cursor = Cursors.Hand;
+        NumericUpDown? dragging = null;
+        void DragTo(int mx)
+        {
+            if (dragging is null) return;
+            int year = (int)Math.Round(1990 + Math.Clamp(mx / (float)sliderBar.Width, 0f, 1f) * (2026 - 1990));
+            if (dragging == _numYearFrom) year = Math.Min(year, (int)_numYearTo.Value);
+            else year = Math.Max(year, (int)_numYearFrom.Value);
+            if (dragging.Value != year) dragging.Value = year;
+        }
+        sliderBar.MouseDown += (_, e) =>
+        {
+            float w = sliderBar.Width, span = 2026 - 1990;
+            float x1 = ((float)_numYearFrom.Value - 1990) / span * w;
+            float x2 = ((float)_numYearTo.Value - 1990) / span * w;
+            dragging = Math.Abs(e.X - x1) <= Math.Abs(e.X - x2) && !(x1 == x2 && e.X > x2) ? _numYearFrom : _numYearTo;
+            DragTo(e.X);
+        };
+        sliderBar.MouseMove += (_, e) => { if (e.Button == MouseButtons.Left) DragTo(e.X); };
+        sliderBar.MouseUp += (_, __) => dragging = null;
         _scrollHost.Controls.Add(sliderBar);
         y += 20;
 

@@ -81,6 +81,13 @@ public class PublicationSearchControl : UserControl, INavigatable
         _headerStrip.ResetFiltersRequested += (s, e) => _filterRail.ResetDefaults();
         _headerStrip.ChipDismissed += (s, tag) => _filterRail.RemoveFacet(tag);
         _headerStrip.FilterToggleRequested += (s, e) => ToggleFilterVisibility();
+        // Tab "Nguồn ngoài": tra cứu từ khóa hiện tại trên Crossref (mở trình duyệt)
+        _headerStrip.TabChanged += (s, tab) =>
+        {
+            if (tab != 1) return;
+            var kw = _filterRail.GetCriteria().Keyword;
+            OpenUrl("https://search.crossref.org/search/works?q=" + Uri.EscapeDataString(kw ?? "") + "&from_ui=yes");
+        };
         _pnlResultsCanvas.Controls.Add(_headerStrip);
 
         // Pagination Strip (Dock Bottom)
@@ -220,6 +227,12 @@ public class PublicationSearchControl : UserControl, INavigatable
         }
     }
 
+    private void OpenUrl(string url)
+    {
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(this, "Không mở được trình duyệt: " + ex.Message, "EPU Research Hub"); }
+    }
+
     private void SetLoadingState(bool loading)
     {
         _loadingControl.Visible = loading;
@@ -266,6 +279,7 @@ public class PublicationSearchControl : UserControl, INavigatable
             {
                 PublicationDetailRequested?.Invoke(this, id);
             };
+            card.DoiClicked += (s, doi) => OpenUrl("https://doi.org/" + doi);
             _scrollContainer.Controls.Add(card);
         }
 

@@ -543,7 +543,11 @@ public class LoginForm : Form
             var home = new HomeForm();
             form.Hide();
             home.Show();
-            home.FormClosed += (_, __) => form.Close();
+            home.FormClosed += (_, __) =>
+            {
+                if (home.LoggingOut) form.Show(); // đăng xuất → quay lại màn đăng nhập
+                else form.Close();
+            };
         }
     }
 }

@@ -26,7 +26,23 @@ public static class DemoPagesData
         ("ThS. Vũ Hải Nam",        2, UserRole.Lecturer, 55, 70, 52, 66, 80),
         ("Nguyễn Văn An (SV)",     0, UserRole.Student,  40, 62, 30, 85, 95),
         ("Bùi Thị Lan (SV)",       3, UserRole.Student,  35, 58, 22, 70, 98),
-        ("Trịnh Công Sơn (SV)",    1, UserRole.Student,  30, 50, 18, 60, 90)
+        ("Trịnh Công Sơn (SV)",    1, UserRole.Student,  30, 50, 18, 60, 90),
+        ("PGS.TS. Bùi Quang Huy",  1, UserRole.Lecturer, 88, 91, 90, 78, 74),
+        ("TS. Ngô Thanh Tùng",     0, UserRole.Lecturer, 74, 80, 66, 70, 86),
+        ("ThS. Lý Mai Phương",     3, UserRole.Lecturer, 60, 68, 48, 82, 84),
+        ("TS. Đặng Văn Khánh",     2, UserRole.Lecturer, 69, 74, 72, 64, 66),
+        ("TS. Phan Thị Hạnh",      0, UserRole.Lecturer, 76, 83, 79, 71, 77),
+        ("ThS. Cao Minh Đức",      1, UserRole.Lecturer, 52, 60, 44, 74, 82),
+        ("TS. Lương Quốc Việt",    3, UserRole.Lecturer, 64, 71, 58, 69, 72),
+        ("ThS. Tạ Ngọc Ánh",       2, UserRole.Lecturer, 48, 63, 41, 77, 90),
+        ("PGS.TS. Dương Hữu Tài",  0, UserRole.Lecturer, 90, 86, 92, 73, 68),
+        ("TS. Mai Anh Tuấn",       1, UserRole.Lecturer, 71, 78, 74, 67, 80),
+        ("ThS. Hồ Thanh Thảo",     3, UserRole.Lecturer, 45, 57, 36, 79, 88),
+        ("TS. Kiều Văn Hùng",      2, UserRole.Lecturer, 67, 69, 63, 65, 62),
+        ("Lê Quang Vinh (SV)",     0, UserRole.Student,  28, 48, 15, 72, 96),
+        ("Phạm Thu Hà (SV)",       2, UserRole.Student,  33, 55, 20, 68, 94),
+        ("Võ Đình Khoa (SV)",      1, UserRole.Student,  26, 46, 12, 62, 92),
+        ("Đinh Thị Mai (SV)",      3, UserRole.Student,  31, 52, 19, 66, 97)
     };
 
     private static readonly Guid[] Ids = People.Select((_, i) => new Guid(i + 1, 0, 0, new byte[8])).ToArray();
@@ -59,15 +75,15 @@ public static class DemoPagesData
     }
 
     public static ReportOverviewDto Overview() => new(
-        1420, 386,
-        new[] { 2021, 2022, 2023, 2024, 2025, 2026 }.Select((y, i) => new CountByYearDto(y, new[] { 168, 194, 221, 256, 302, 279 }[i])).ToList(),
+        2310, 612,
+        new[] { 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026 }.Select((y, i) => new CountByYearDto(y, new[] { 142, 171, 198, 236, 274, 312, 365, 412, 200 }[i])).ToList(),
         new List<CountByTypeDto>
         {
-            new("Bài báo tạp chí", 612), new("Bài báo hội nghị", 498), new("Sách / Chương sách", 96),
-            new("Báo cáo kỹ thuật", 142), new("Luận văn", 72)
+            new("Bài báo tạp chí", 986), new("Bài báo hội nghị", 804), new("Sách / Chương sách", 152),
+            new("Báo cáo kỹ thuật", 238), new("Luận văn", 130)
         },
-        Departments.Select((d, i) => new CountByDepartmentDto(null, d, new[] { 486, 402, 318, 214 }[i])).ToList(),
-        Ranking().Take(5).Select((r, i) => new TopAuthorDto(r.UserId, r.FullName, r.DepartmentName, 42 - i * 6, 610 - i * 95)).ToList());
+        Departments.Select((d, i) => new CountByDepartmentDto(null, d, new[] { 812, 694, 521, 283 }[i])).ToList(),
+        Ranking().Take(10).Select((r, i) => new TopAuthorDto(r.UserId, r.FullName, r.DepartmentName, 58 - i * 4, 820 - i * 70)).ToList());
 
     /// <summary>Danh sách người dùng mẫu (có thể bật/tắt kích hoạt trong phiên demo).</summary>
     public static List<UserDto> Users { get; } = BuildUsers();

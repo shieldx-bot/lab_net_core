@@ -91,7 +91,7 @@ public class ReportsControl : UserControl, INavigatable
             _top.Rows.Add(rank++, a.FullName, a.DepartmentName ?? "—", a.PublicationCount, a.TotalCitations);
     }
 
-    private async Task ExportAsync()
+    public async Task ExportAsync()
     {
         using var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = $"bao-cao-nckh-{DateTime.Now:yyyyMMdd}.csv" };
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;

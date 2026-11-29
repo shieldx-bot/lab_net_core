@@ -243,6 +243,72 @@ public static class DemoPublicationStore
             Volume: "Số chuyên đề", Issue: "3", Pages: "12–19", Doi: null,
             Department: "Khoa Năng lượng", ImpactFactor: null,
             MainAuthor: "SV. Nguyễn Quỳnh Nga", CorrespondingAuthor: "TS. Lê Thị C"));
+
+        SeedGenerated();
+    }
+
+    /// <summary>Sinh thêm ~72 ấn phẩm tất định (cùng kết quả mỗi lần chạy) để thử lọc, sắp xếp, phân trang.</summary>
+    private static void SeedGenerated()
+    {
+        var topics = new[]
+        {
+            "lưới điện thông minh", "dự báo phụ tải", "điện mặt trời", "điện gió", "xe điện", "lưu trữ năng lượng pin",
+            "bảo vệ rơ-le", "SCADA", "học sâu chẩn đoán sự cố", "IoT giám sát trạm biến áp", "điều khiển bộ nghịch lưu",
+            "tối ưu vận hành microgrid", "an toàn thông tin hệ thống điều khiển", "nhà máy nhiệt điện", "hiệu suất năng lượng tòa nhà"
+        };
+        var forms = new[]
+        {
+            "Nghiên cứu {0} bằng phương pháp học máy", "Tối ưu hóa {0} trong điều kiện vận hành thực tế",
+            "A review of {0} in modern power systems", "Mô hình mô phỏng {0} và đánh giá hiệu quả",
+            "Data-driven approach for {0}", "Ứng dụng trí tuệ nhân tạo vào {0}"
+        };
+        var venues = new (string Name, VenueQuartile? Q, PublicationType Type, decimal? If)[]
+        {
+            ("IEEE Transactions on Smart Grid", VenueQuartile.Q1, PublicationType.JournalArticle, 8.6m),
+            ("Applied Energy (Elsevier)", VenueQuartile.Q1, PublicationType.JournalArticle, 11.2m),
+            ("Energy Reports", VenueQuartile.Q2, PublicationType.JournalArticle, 4.7m),
+            ("IEEE Access", VenueQuartile.Q2, PublicationType.JournalArticle, 3.9m),
+            ("Electric Power Systems Research", VenueQuartile.Q2, PublicationType.JournalArticle, 3.3m),
+            ("International Journal of Electrical Power", VenueQuartile.Q3, PublicationType.JournalArticle, 1.8m),
+            ("Tạp chí Khoa học & Công nghệ Điện lực", VenueQuartile.Q4, PublicationType.JournalArticle, null),
+            ("Tạp chí Năng lượng & Môi trường", VenueQuartile.Q4, PublicationType.JournalArticle, null),
+            ("IEEE PES Asia-Pacific Conference", VenueQuartile.Q2, PublicationType.ConferencePaper, null),
+            ("Hội nghị Khoa học Công nghệ EPU", null, PublicationType.ConferencePaper, null),
+            ("NXB Khoa học và Kỹ thuật", null, PublicationType.Book, null),
+            ("Luận văn Thạc sĩ - ĐH Điện lực", null, PublicationType.Thesis, null)
+        };
+        var people = new[]
+        {
+            "PGS.TS. Nguyễn Văn A", "TS. Trần Minh Chính", "PGS.TS. Lê Thị Hoa", "TS. Phạm Quốc Bảo", "ThS. Đỗ Thu Trang",
+            "TS. Hoàng Đức Long", "ThS. Vũ Hải Nam", "TS. Ngô Thanh Tùng", "PGS.TS. Bùi Quang Huy", "ThS. Lý Mai Phương",
+            "SV. Nguyễn Văn An", "SV. Bùi Thị Lan"
+        };
+        var depts = new[] { "Khoa Công nghệ thông tin", "Khoa Hệ thống điện", "Khoa Tự động hóa", "Khoa Năng lượng", "Khoa Điện tử - Viễn thông", "Khoa Kỹ thuật cơ khí" };
+
+        var rnd = new Random(20260101);
+        for (int i = 0; i < 72; i++)
+        {
+            var v = venues[rnd.Next(venues.Length)];
+            string title = string.Format(forms[rnd.Next(forms.Length)], topics[rnd.Next(topics.Length)]);
+            title = char.ToUpper(title[0]) + title[1..];
+            int year = 2018 + rnd.Next(9);
+            int cites = v.Q == VenueQuartile.Q1 ? rnd.Next(5, 90) : v.Q == VenueQuartile.Q2 ? rnd.Next(2, 45) : rnd.Next(0, 15);
+            if (year >= 2026) cites = Math.Min(cites, 4);
+            var status = rnd.Next(10) switch { 0 => PublicationStatus.Pending, 1 => PublicationStatus.Pending, _ => PublicationStatus.Published };
+            string main = people[rnd.Next(people.Length)], corr = people[rnd.Next(people.Length)];
+            string authors = $"{main} [Chính] • {corr} (Corresponding)";
+            string? doi = v.Type is PublicationType.Book or PublicationType.Thesis ? null : $"10.{1000 + rnd.Next(8999)}/epu.{year}.{rnd.Next(100000):D5}";
+            int p0 = 10 + rnd.Next(300);
+            Records.Add(new(
+                new PublicationSummaryDto(
+                    PubId: new Guid(0x7000 + i, 0, 0, new byte[8]),
+                    Title: title, PubType: v.Type, VenueName: v.Name, VenueQuartile: v.Q,
+                    PublicationYear: year, CitationCount: cites, Status: status, AuthorsBrief: authors),
+                Volume: (1 + rnd.Next(60)).ToString(), Issue: (1 + rnd.Next(12)).ToString(),
+                Pages: $"{p0}–{p0 + 6 + rnd.Next(14)}", Doi: doi,
+                Department: depts[rnd.Next(depts.Length)], ImpactFactor: v.If,
+                MainAuthor: main, CorrespondingAuthor: corr));
+        }
     }
 
     /// <summary>

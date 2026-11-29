@@ -274,13 +274,13 @@ public class SearchStressAndBoundaryTests : IDisposable
     [Fact]
     public void Pagination_PageGreaterThanTotalPages_ReturnsEmptyItems()
     {
-        // 13 records total, pageSize = 20 -> 1 page.
+        // Tổng số bản ghi demo (13 gốc + 72 sinh tự động), pageSize = 20 -> 5 trang.
         // Requesting page 999
         var filter = new PublicationSearchFilter(Page: 999, PageSize: 20);
         var result = DemoPublicationStore.Search(filter);
 
         Assert.Equal(999, result.Page);
-        Assert.Equal(13, result.TotalCount);
+        Assert.Equal(DemoPublicationStore.GetAllRecords().Count, result.TotalCount);
         Assert.Empty(result.Items);
     }
 

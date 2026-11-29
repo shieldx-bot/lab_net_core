@@ -105,7 +105,11 @@ public class PublicationCard : EpuPanel
     private bool _btnHot; // hover trên vùng 2 nút
 
     public event Action<string>? Hint;
+    /// <summary>Yêu cầu mở chi tiết: tham số là mã DOI/ISSN để trang Tra cứu lọc đúng ấn phẩm.</summary>
+    public event Action<string>? DetailRequested;
     private void OnHint(string s) => Hint?.Invoke(s);
+
+    public PublicationItem Item => _d;
 
     public PublicationCard(PublicationItem d)
     {
@@ -121,13 +125,33 @@ public class PublicationCard : EpuPanel
             Text = "Xem chi tiết", Icon = IconId.Eye, TextFont = SmallBd,
             Fill = Primary, TextColor = Color.White, Size = new Size(112, 30)
         };
-        _cta.Clicked += (_, __) => OnHint("Sao chép trích dẫn APA / BibTeX — FR-REPORT-02 xuất định dạng");
-        _detail.Clicked += (_, __) => OnHint("Mở chi tiết ấn phẩm: " + _d.IdLabel + " " + _d.IdValue);
+        _cta.Clicked += (_, __) => ShowCitationMenu();
+        _detail.Clicked += (_, __) => DetailRequested?.Invoke(_d.IdValue);
         Controls.Add(_cta);
         Controls.Add(_detail);
 
         Height = 148;
         BackColor = Color.White;
+    }
+
+    /// <summary>Menu chọn định dạng trích dẫn rồi chép vào clipboard.</summary>
+    private void ShowCitationMenu()
+    {
+        var authors = $"{_d.AuthorMain}, {_d.AuthorCo}";
+        var m = System.Text.RegularExpressions.Regex.Match(_d.YearLabel, @"\d{4}");
+        int year = m.Success ? int.Parse(m.Value) : DateTime.Now.Year;
+        string? doi = _d.IdLabel.StartsWith("DOI") ? _d.IdValue : null;
+
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Sao chép APA 7th", null, (_, __) => CopyText(CitationFormatter.FormatApa(_d.Title, _d.Venue, year, authors, doi: doi), "APA 7th"));
+        menu.Items.Add("Sao chép BibTeX", null, (_, __) => CopyText(CitationFormatter.FormatBibTeX(Guid.NewGuid(), _d.Title, _d.Venue, year, authors, doi: doi), "BibTeX"));
+        menu.Show(_cta, new Point(0, _cta.Height));
+    }
+
+    private void CopyText(string text, string kind)
+    {
+        try { Clipboard.SetText(text); OnHint($"Đã sao chép trích dẫn {kind} vào clipboard"); }
+        catch { OnHint("Không truy cập được clipboard, thử lại sau"); }
     }
 
     protected override void OnResize(EventArgs e)

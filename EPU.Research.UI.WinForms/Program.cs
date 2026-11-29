@@ -23,8 +23,10 @@ namespace EPU.Research.UI.WinForms;
 internal static class Program
 {
     [STAThread]
-    private static async Task Main()
+    private static void Main()
     {
+        // Main phải đồng bộ: với async Main, [STAThread] bị bỏ qua và UI chạy trên luồng MTA
+        // → SaveFileDialog/OpenFileDialog/Clipboard bị treo. Phần khởi tạo CSDL chạy trên thread pool.
         // Tên đầy đủ System.Windows.Forms.Application vì namespace EPU.Research.Application (BLL)
         // gây mơ hồ khi phân giải tên "Application".
         System.Windows.Forms.Application.EnableVisualStyles();
@@ -40,8 +42,12 @@ internal static class Program
         {
             provider = BuildProvider(connectionString);
             AppSession.Services = provider;
-            await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
-            await SeedReferenceDataAsync(provider);
+            var p = provider;
+            Task.Run(async () =>
+            {
+                await p.GetRequiredService<DatabaseInitializer>().InitializeAsync();
+                await SeedReferenceDataAsync(p);
+            }).GetAwaiter().GetResult();
             gateway = new DatabaseAuthGateway(provider);
         }
         catch
@@ -56,7 +62,7 @@ internal static class Program
 
         if (provider is not null)
         {
-            await provider.DisposeAsync();
+            provider.Dispose();
             AppSession.Services = null;
         }
     }

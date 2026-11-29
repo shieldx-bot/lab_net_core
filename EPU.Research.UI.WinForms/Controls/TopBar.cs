@@ -22,6 +22,7 @@ public class TopBar : EpuPanel
     public event Action<string>? SearchSubmitted;
     public event Action? NotificationClicked;
     public event Action? ProfileClicked;
+    public event Action? HelpClicked;
 
     public TopBar()
     {
@@ -64,11 +65,12 @@ public class TopBar : EpuPanel
         base.OnMouseMove(e);
         bool overSearch = SearchRect.Contains(e.Location);
         bool overBell = BellRect.Contains(e.Location);
-        if (overSearch != _searchHover || overBell != _bellHover)
+        bool overHand = overSearch || overBell || HelpRect.Contains(e.Location);
+        if (overSearch != _searchHover || overBell != _bellHover || overHand != (Cursor == Cursors.Hand))
         {
             _searchHover = overSearch; _bellHover = overBell;
             _searchBox.BackColor = _searchHover ? PrimaryCont : Blend(PrimaryCont, Primary, 0.45f);
-            Cursor = overSearch || overBell ? Cursors.Hand : Cursors.Default;
+            Cursor = overHand ? Cursors.Hand : Cursors.Default;
             Invalidate();
         }
     }
@@ -92,16 +94,19 @@ public class TopBar : EpuPanel
         else if (BellRect.Contains(e.Location))
         {
             NotificationClicked?.Invoke();
-            Hint?.Invoke("3 thông báo mới: hạn nộp đề tài Cấp Trường còn 12 ngày");
+        }
+        else if (HelpRect.Contains(e.Location))
+        {
+            HelpClicked?.Invoke();
         }
         else if (e.X >= Width - 248 && e.X <= Width - 18)
         {
             ProfileClicked?.Invoke();
-            Hint?.Invoke("Hồ sơ cá nhân & Thông tin tài khoản — FR-USER-03");
         }
     }
 
     internal Rectangle SearchRect => new((Width - 620) / 2, 11, 560, 34);
+    internal Rectangle HelpRect => new(Width - 48, 14, 30, 28);
     internal Rectangle BellRect => new(Width - 296, 12, 32, 32);
 
     protected override void OnPaint(PaintEventArgs e)

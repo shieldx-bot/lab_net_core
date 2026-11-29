@@ -111,6 +111,11 @@ public class RankingPanel : EpuPanel
 public class DataLinksPanel : EpuPanel
 {
     public event Action<string>? Hint;
+    public event Action<string>? LinkClicked;
+    private static readonly string[] Urls =
+    {
+        "https://www.crossref.org", "https://openalex.org", "https://ieeexplore.ieee.org", "https://scholar.google.com"
+    };
 
     public DataLinksPanel()
     {
@@ -130,7 +135,8 @@ public class DataLinksPanel : EpuPanel
             if (tr.Contains(e.Location))
             {
                 var l = DemoHomeData.Links[i];
-                Hint?.Invoke($"{l.Name} ({l.Subtitle}): truy vấn ngoài qua API — FR-INT-0{Math.Min(i + 1, 4)}");
+                Hint?.Invoke($"Đang mở {l.Name}...");
+                LinkClicked?.Invoke(Urls[Math.Min(i, Urls.Length - 1)]);
                 return;
             }
         }
@@ -175,7 +181,7 @@ public class DataLinksPanel : EpuPanel
 /// <summary>Panel "Thông báo Quản lý NCKH" — hạn nộp đề tài, hạn hội nghị (2 thông báo demo).</summary>
 public class NoticePanel : EpuPanel
 {
-    public event Action<string>? Hint;
+    public event Action? ViewAllClicked;
 
     public NoticePanel()
     {
@@ -187,7 +193,7 @@ public class NoticePanel : EpuPanel
     {
         base.OnMouseClick(e);
         if (e.Y > Height - 40)
-            Hint?.Invoke("Xem tất cả thông báo quản lý NCKH — màn hình thông báo sẽ bổ sung sau");
+            ViewAllClicked?.Invoke();
     }
 
     protected override void OnPaint(PaintEventArgs e)

@@ -97,7 +97,6 @@ public class HomeForm : Form
         _hero.Hint += s => _status.SetHint(s);
         _ranking.Hint += s => _status.SetHint(s);
         _links.Hint += s => _status.SetHint(s);
-        _notices.Hint += s => _status.SetHint(s);
         _topBar.Hint += s => _status.SetHint(s);
 
         // A. SideNav Navigation Mapping
@@ -125,13 +124,22 @@ public class HomeForm : Form
         _pubList.ViewAllClicked += () => SwitchView(NavView.Search);
         _ranking.ViewLeaderboardClicked += () => SwitchView(NavView.Leaderboard);
         _header.AddPubClicked += () => SwitchView(NavView.Editor);
-        _header.SyncClicked += () => _status.SetHint("Đang kích hoạt đồng bộ nền Crossref/OpenAlex... — FR-INT-01..04");
-        _header.ExportClicked += () => _status.SetHint("Mở hộp thoại xuất báo cáo nhanh CSV/JSON/BibTeX — FR-REPORT-02");
+        _pubList.LayoutChanged += Reflow;
+        _pubList.DetailRequested += key => SwitchView(NavView.Search, key);
+        _header.SyncClicked += async () => await SyncAsync();
+        _header.ExportClicked += () =>
+        {
+            SwitchView(NavView.Reports);
+            if (_activeControl is ReportsControl rc) _ = rc.ExportAsync();
+        };
 
         // D. TopBar Global Search & Actions
         _topBar.SearchSubmitted += query => SwitchView(NavView.Search, query);
-        _topBar.NotificationClicked += () => _status.SetHint("Xem danh sách thông báo và cảnh báo hệ thống");
-        _topBar.ProfileClicked += () => _status.SetHint("Hồ sơ cá nhân & Thông tin tài khoản — FR-USER-03");
+        _topBar.NotificationClicked += ShowNotifications;
+        _topBar.HelpClicked += ShowHelp;
+        _topBar.ProfileClicked += ShowProfileMenu;
+        _notices.ViewAllClicked += ShowNotifications;
+        _links.LinkClicked += OpenExternal;
 
         // E. Keyboard Shortcuts
         KeyDown += (_, e) =>
@@ -148,13 +156,80 @@ public class HomeForm : Form
             }
             else if (e.KeyCode == Keys.F1)
             {
-                _status.SetHint("F1: Trợ giúp EPU Research Hub v1.0.0");
+                e.SuppressKeyPress = true;
+                ShowHelp();
             }
             else if (e.KeyCode == Keys.Escape && _currentView != NavView.Dashboard)
             {
                 SwitchView(NavView.Dashboard);
             }
         };
+    }
+
+    /// <summary>True khi người dùng chọn Đăng xuất (LoginForm dùng để hiện lại thay vì thoát ứng dụng).</summary>
+    public bool LoggingOut { get; private set; }
+
+    private async Task SyncAsync()
+    {
+        var service = AppSession.GetService<EPU.Research.Application.Services.IPublicationService>();
+        if (service is null)
+        {
+            _status.SetHint("Chế độ Demo: chưa có CSDL nên không có gì để đồng bộ.");
+            return;
+        }
+        _status.SetHint("Đang cập nhật số trích dẫn từ OpenAlex...");
+        try
+        {
+            int n = await service.UpdateCitationsFromOpenAlexAsync();
+            _status.SetHint($"Đồng bộ xong: cập nhật {n} ấn phẩm lúc {DateTime.Now:HH:mm}");
+        }
+        catch (Exception ex)
+        {
+            _status.SetHint("Đồng bộ thất bại: " + ex.Message);
+        }
+    }
+
+    private void ShowNotifications()
+    {
+        var text = string.Join("\n\n", DemoHomeData.Notices.Select(n => $"• {n.Title} [{n.Tag}]\n  {n.Body}"));
+        MessageBox.Show(this, text, "Thông báo Quản lý NCKH", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void ShowHelp() => MessageBox.Show(this,
+        "EPU Research Hub v1.0.0\n\n" +
+        "Ctrl+F   Tìm kiếm toàn cục\n" +
+        "Ctrl+N   Thêm bài báo mới\n" +
+        "Esc      Quay về Trang chủ\n" +
+        "F1       Trợ giúp\n\n" +
+        "Tra cứu: dùng bộ lọc bên trái, sao chép trích dẫn APA/BibTeX ở mỗi ấn phẩm.\n" +
+        "Xếp hạng: kéo thanh trọng số, bấm đúp một dòng để xem cách tính điểm.",
+        "Trợ giúp", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    private void ShowProfileMenu()
+    {
+        var u = AppSession.CurrentUser;
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Hồ sơ cá nhân", null, (_, __) => MessageBox.Show(this,
+            $"Họ tên: {u?.FullName ?? DemoHomeData.UserName}\nEmail: {u?.Email ?? "—"}\nMã số: {u?.EmployeeId ?? "—"}\n" +
+            $"Vai trò: {(u is null ? "—" : DemoPagesData.RoleName(u.Role))}\nĐơn vị: {u?.DepartmentName ?? DemoHomeData.UserUnit}",
+            "Hồ sơ cá nhân", MessageBoxButtons.OK, MessageBoxIcon.Information));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Đăng xuất", null, (_, __) => Logout());
+        menu.Show(_topBar, new Point(_topBar.Width - 260, _topBar.Height - 4));
+    }
+
+    private void Logout()
+    {
+        if (MessageBox.Show(this, "Đăng xuất khỏi EPU Research Hub?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        LoggingOut = true;
+        AppSession.CurrentUser = null;
+        Close();
+    }
+
+    private void OpenExternal(string url)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) { _status.SetHint("Không mở được liên kết: " + ex.Message); }
     }
 
     /// <summary>
@@ -250,6 +325,13 @@ public class HomeForm : Form
             NavView.Users => new UserManagementControl(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
         };
+
+        if (newView is PublicationSearchControl search)
+            search.PublicationDetailRequested += async (_, id) =>
+            {
+                if (!await PublicationDetailDialog.ShowForAsync(this, id))
+                    _status.SetHint("Không tìm thấy chi tiết ấn phẩm này.");
+            };
 
         newView.Dock = DockStyle.Fill;
         _viewCache[view] = newView;
@@ -412,6 +494,8 @@ public class HomeForm : Form
     {
         public event Action<string>? Hint;
         public event Action? ViewAllClicked;
+        public event Action? LayoutChanged;
+        public event Action<string>? DetailRequested;
         private readonly List<PublicationCard> _cards = new();
         private int _activeTab;
 
@@ -424,19 +508,42 @@ public class HomeForm : Form
             {
                 var c = new PublicationCard(p);
                 c.Hint += s => Hint?.Invoke(s);
+                c.DetailRequested += id => DetailRequested?.Invoke(id);
                 _cards.Add(c);
                 Controls.Add(c);
             }
         }
 
         /// <summary>Tổng cao: header 64 + các thẻ (148 + 12 gap) + nút xem toàn bộ.</summary>
-        public int TotalHeight => 84 + _cards.Count * 160 + 58;
+        public int TotalHeight => 84 + Math.Max(1, _cards.Count(c => c.Visible)) * 160 + 58;
+
+        /// <summary>Điều kiện hiển thị thẻ theo tab đang chọn (tab 0 = tất cả).</summary>
+        private static bool Matches(int tab, PublicationItem p) => tab switch
+        {
+            1 => p.Badge.Contains("Scopus") || p.Badge.Contains("ISI"),
+            2 => p.FlagText.Contains("Đề tài") || p.FlagText.Contains("Trọng điểm"),
+            3 => p.YearLabel.Contains("Kỳ yếu"),
+            _ => true
+        };
+
+        private void ApplyTab()
+        {
+            foreach (var c in _cards) c.Visible = Matches(_activeTab, c.Item);
+            LayoutCards();
+            Invalidate();
+            LayoutChanged?.Invoke();
+        }
+
+        private void LayoutCards()
+        {
+            int y = 84;
+            foreach (var c in _cards.Where(c => c.Visible)) { c.Location = new Point(0, y); c.Width = Width; y += c.Height + 12; }
+        }
 
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            int y = 84;
-            foreach (var c in _cards) { c.Location = new Point(0, y); c.Width = Width; y += c.Height + 12; }
+            LayoutCards();
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -484,6 +591,9 @@ public class HomeForm : Form
                 x += w + 8;
             }
 
+            if (!_cards.Any(c => c.Visible))
+                Gfx.String(g, "Chưa có ấn phẩm nào thuộc nhóm này.", Body, TextMuted, new Rectangle(0, 90, Width, 40), StringAlignment.Center);
+
             // Nút "Xem toàn bộ" ở đáy block, căn giữa
             var btn = ViewAllRect;
             Gfx.FillRR(g, btn, 8, Color.White);
@@ -507,8 +617,9 @@ public class HomeForm : Form
                     int w = (int)Gfx.Measure(mg, DemoHomeData.PubTabs[i], SmallBd).Width + 26;
                     if (e.X >= x && e.X <= x + w)
                     {
-                        _activeTab = i; Invalidate();
-                        Hint?.Invoke($"Bộ lọc: {DemoHomeData.PubTabs[i]} — FR-PUB-03 (OFFSET/FETCH paging)");
+                        _activeTab = i;
+                        ApplyTab();
+                        Hint?.Invoke($"Bộ lọc: {DemoHomeData.PubTabs[i]} — {_cards.Count(c => c.Visible)} ấn phẩm");
                         break;
                     }
                     x += w + 8;
