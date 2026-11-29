@@ -44,13 +44,18 @@ public class TopBar : EpuPanel
                 SearchSubmitted?.Invoke(_searchBox.Text.Trim());
             }
         };
+        _searchBox.GotFocus += (_, __) => { _searchFocused = true; _searchBox.BackColor = PrimaryCont; Invalidate(); };
+        _searchBox.LostFocus += (_, __) => { _searchFocused = false; _searchBox.BackColor = Blend(PrimaryCont, Primary, 0.45f); Invalidate(); };
         Controls.Add(_searchBox);
     }
+
+    private bool _searchFocused;
 
     public void FocusSearch()
     {
         _searchBox.Focus();
         _searchBox.SelectAll();
+        Hint?.Invoke("Nhập từ khóa rồi nhấn Enter để tra cứu (Esc để về Trang chủ)");
     }
 
     protected override void OnResize(EventArgs e)
@@ -125,7 +130,8 @@ public class TopBar : EpuPanel
         // 2) Ô tìm kiếm toàn cục
         var s = SearchRect;
         Gfx.FillRR(g, s, 17, _searchHover ? PrimaryCont : Blend(PrimaryCont, Primary, 0.45f));
-        Gfx.DrawRR(g, s, 17, PrimaryLine);
+        if (_searchFocused) Gfx.FillRR(g, s, 17, PrimaryCont);
+        Gfx.DrawRR(g, s, 17, _searchFocused ? Color.White : PrimaryLine, _searchFocused ? 2f : 1f);
         Icons.Draw(g, IconId.Search, s.X + 12, s.Y + 9, 16, OnPrimaryCont);
         var kb = new Rectangle(s.Right - 52, s.Y + 7, 44, 20);
         Gfx.FillRR(g, kb, 4, WithAlpha(Color.White, 26));

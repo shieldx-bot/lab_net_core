@@ -141,29 +141,42 @@ public class HomeForm : Form
         _notices.ViewAllClicked += ShowNotifications;
         _links.LinkClicked += OpenExternal;
 
-        // E. Keyboard Shortcuts
-        KeyDown += (_, e) =>
+    }
+
+    /// <summary>
+    /// Phím tắt toàn cục. Dùng ProcessCmdKey (chạy trước mọi control con, kể cả ô nhập liệu)
+    /// thay cho KeyDown vì KeyDown không tới form khi TextBox/Grid đang giữ focus.
+    /// </summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        switch (keyData)
         {
-            if (e.Control && e.KeyCode == Keys.F)
-            {
-                e.SuppressKeyPress = true;
+            case Keys.Control | Keys.F:
+                if (_activeControl is Controls.PublicationSearchControl) break; // trang Tra cứu tự xử lý (ô từ khóa bên trái)
                 _topBar.FocusSearch();
-            }
-            else if (e.Control && e.KeyCode == Keys.N)
-            {
-                e.SuppressKeyPress = true;
+                return true;
+            case Keys.Control | Keys.N:
                 SwitchView(NavView.Editor);
-            }
-            else if (e.KeyCode == Keys.F1)
-            {
-                e.SuppressKeyPress = true;
+                return true;
+            case Keys.F1:
                 ShowHelp();
-            }
-            else if (e.KeyCode == Keys.Escape && _currentView != NavView.Dashboard)
-            {
-                SwitchView(NavView.Dashboard);
-            }
-        };
+                return true;
+            case Keys.F5:
+                _ = SyncAsync();
+                return true;
+            case Keys.Control | Keys.E:
+                SwitchView(NavView.Reports);
+                if (_activeControl is ReportsControl rc) _ = rc.ExportAsync();
+                return true;
+            case Keys.Control | Keys.D1: SwitchView(NavView.Dashboard); return true;
+            case Keys.Control | Keys.D2: SwitchView(NavView.Search); return true;
+            case Keys.Control | Keys.D3: SwitchView(NavView.Leaderboard); return true;
+            case Keys.Control | Keys.D4: SwitchView(NavView.Reports); return true;
+            case Keys.Escape:
+                if (_currentView != NavView.Dashboard) { SwitchView(NavView.Dashboard); return true; }
+                break;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     /// <summary>True khi người dùng chọn Đăng xuất (LoginForm dùng để hiện lại thay vì thoát ứng dụng).</summary>
@@ -199,6 +212,9 @@ public class HomeForm : Form
         "EPU Research Hub v1.0.0\n\n" +
         "Ctrl+F   Tìm kiếm toàn cục\n" +
         "Ctrl+N   Thêm bài báo mới\n" +
+        "Ctrl+1..4 Trang chủ / Tra cứu / Xếp hạng / Báo cáo\n" +
+        "Ctrl+E   Xuất báo cáo CSV\n" +
+        "F5       Đồng bộ số trích dẫn\n" +
         "Esc      Quay về Trang chủ\n" +
         "F1       Trợ giúp\n\n" +
         "Tra cứu: dùng bộ lọc bên trái, sao chép trích dẫn APA/BibTeX ở mỗi ấn phẩm.\n" +
