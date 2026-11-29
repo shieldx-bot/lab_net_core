@@ -52,6 +52,10 @@ public class HomeForm : Form
 
         _stats = DemoHomeData.Stats.Select(s => new StatCard(s)).ToArray();
 
+        // Menu theo quyền: chỉ Admin / Quản lý KH thấy mục Quản lý người dùng
+        SideNav.ConfigureForRole(AppSession.CurrentUser?.Role is
+            EPU.Research.Domain.Enums.UserRole.Admin or EPU.Research.Domain.Enums.UserRole.Manager);
+
         // 1. Wire Navigation and Action Events
         WireEvents();
 
@@ -101,21 +105,13 @@ public class HomeForm : Form
         {
             switch (index)
             {
-                case 0: SwitchView(NavView.Dashboard); break;
-                case 1: SwitchView(NavView.Search); break;
-                case 2: SwitchView(NavView.Leaderboard); break;
-                case 5: SwitchView(NavView.Editor); break;
-                default:
-                    if (index >= 0 && index < SideNav.Items.Length)
-                    {
-                        _status.SetHint($"Mục '{SideNav.Items[index].Label}' đang được phát triển theo lộ trình");
-                    }
-                    else
-                    {
-                        _status.SetHint("Mục được chọn không hợp lệ hoặc đang được phát triển theo lộ trình");
-                    }
-                    SyncSideNavToActiveView();
-                    break;
+                case SideNav.IdxDashboard: SwitchView(NavView.Dashboard); break;
+                case SideNav.IdxSearch: SwitchView(NavView.Search); break;
+                case SideNav.IdxRanking: SwitchView(NavView.Leaderboard); break;
+                case SideNav.IdxReports: SwitchView(NavView.Reports); break;
+                case SideNav.IdxEditor: SwitchView(NavView.Editor); break;
+                case SideNav.IdxUsers: SwitchView(NavView.Users); break;
+                default: SyncSideNavToActiveView(); break;
             }
         };
 
@@ -250,6 +246,8 @@ public class HomeForm : Form
             NavView.Search => AppSession.GetService<PublicationSearchControl>() ?? new PublicationSearchControl(),
             NavView.Leaderboard => AppSession.GetService<RankingControl>() ?? new RankingControl(),
             NavView.Editor => AppSession.GetService<PublicationEditorControl>() ?? new PublicationEditorControl(),
+            NavView.Reports => new ReportsControl(),
+            NavView.Users => new UserManagementControl(),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, null)
         };
 
@@ -262,11 +260,13 @@ public class HomeForm : Form
     {
         int targetIndex = _currentView switch
         {
-            NavView.Dashboard => 0,
-            NavView.Search => 1,
-            NavView.Leaderboard => 2,
-            NavView.Editor => 5,
-            _ => 0
+            NavView.Dashboard => SideNav.IdxDashboard,
+            NavView.Search => SideNav.IdxSearch,
+            NavView.Leaderboard => SideNav.IdxRanking,
+            NavView.Reports => SideNav.IdxReports,
+            NavView.Editor => SideNav.IdxEditor,
+            NavView.Users => SideNav.IdxUsers,
+            _ => SideNav.IdxDashboard
         };
         _nav.SelectIndex(targetIndex, triggerEvent: false);
     }
@@ -279,6 +279,8 @@ public class HomeForm : Form
             NavView.Search => "Tra cứu NCKH chuyên sâu" + (parameter is string kw && !string.IsNullOrWhiteSpace(kw) ? $" (Từ khóa: \"{kw}\")" : ""),
             NavView.Leaderboard => "Bảng xếp hạng MCDA toàn trường",
             NavView.Editor => "Thêm bài báo (Smart DOI)",
+            NavView.Reports => "Báo cáo & Thống kê",
+            NavView.Users => "Quản lý người dùng",
             _ => "Sẵn sàng"
         };
         _status.SetHint($"Đang hiển thị: {label}");

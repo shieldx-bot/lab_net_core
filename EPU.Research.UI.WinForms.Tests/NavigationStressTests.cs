@@ -167,13 +167,14 @@ public class NavigationStressTests : IDisposable
     [Theory]
     [InlineData(-1)]
     [InlineData(-999)]
-    [InlineData(13)] // SideNav.Items has 13 items (0..12)
+    [InlineData(6)] // SideNav.Items có tối đa 6 mục (0..5)
     [InlineData(14)]
     [InlineData(100)]
     public void SideNav_SelectIndex_OutOfRange_DoesNotCrashAndLeavesSelectedUnchanged(int outOfRangeIndex)
     {
         RunOnSta(() =>
         {
+            SideNav.ConfigureForRole(true); // menu đầy đủ, không phụ thuộc test HomeForm chạy trước
             var nav = new SideNav();
             _ = nav.Handle;
 
@@ -200,12 +201,13 @@ public class NavigationStressTests : IDisposable
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    [InlineData(5)]
-    [InlineData(12)]
+    [InlineData(3)]
+    [InlineData(4)]
     public void SideNav_SelectIndex_ValidRange_UpdatesSelectedAndFiresEvent(int validIndex)
     {
         RunOnSta(() =>
         {
+            SideNav.ConfigureForRole(true); // menu đầy đủ, không phụ thuộc test HomeForm chạy trước
             var nav = new SideNav();
             _ = nav.Handle;
 
@@ -356,35 +358,35 @@ public class NavigationStressTests : IDisposable
     {
         RunOnSta(() =>
         {
+            SideNav.ConfigureForRole(true); // menu đầy đủ, không phụ thuộc test HomeForm chạy trước
             var nav = new SideNav();
             _ = nav.Handle;
 
             var item3 = GetPrivateItemRect(nav, 3);
             var item4 = GetPrivateItemRect(nav, 4);
-            var item9 = GetPrivateItemRect(nav, 9);
-            var item10 = GetPrivateItemRect(nav, 10);
+            var item5 = GetPrivateItemRect(nav, 5);
 
             // Section 2 Header is placed at item4.Y - 24 with height 16
             var headerSection2 = new Rectangle(item4.X + 10, item4.Y - 24, item4.Width, 16);
-            // Section 3 Header is placed at item10.Y - 24 with height 16
-            var headerSection3 = new Rectangle(item10.X + 10, item10.Y - 24, item10.Width, 16);
+            // Section 3 Header is placed at item5.Y - 24 with height 16
+            var headerSection3 = new Rectangle(item5.X + 10, item5.Y - 24, item5.Width, 16);
 
             // 1. Assert NO overlap between headers and items
             Assert.False(item3.IntersectsWith(headerSection2), "Section 2 Header must not overlap Item 3");
             Assert.False(item4.IntersectsWith(headerSection2), "Section 2 Header must not overlap Item 4");
-            Assert.False(item9.IntersectsWith(headerSection3), "Section 3 Header must not overlap Item 9");
-            Assert.False(item10.IntersectsWith(headerSection3), "Section 3 Header must not overlap Item 10");
+            Assert.False(item4.IntersectsWith(headerSection3), "Section 3 Header must not overlap Item 4");
+            Assert.False(item5.IntersectsWith(headerSection3), "Section 3 Header must not overlap Item 5");
 
             // 2. Assert vertical separation >= 28px from preceding items
             int separation1 = headerSection2.Top - item3.Bottom;
-            int separation2 = headerSection3.Top - item9.Bottom;
+            int separation2 = headerSection3.Top - item4.Bottom;
 
             Assert.True(separation1 >= 28, $"Separation above Section 2 must be >= 28px (actual: {separation1}px)");
             Assert.True(separation2 >= 28, $"Separation above Section 3 must be >= 28px (actual: {separation2}px)");
 
             // 3. Assert vertical separation >= 8px to succeeding items
             Assert.True(item4.Top - headerSection2.Bottom >= 8, "Margin below Section 2 must be >= 8px");
-            Assert.True(item10.Top - headerSection3.Bottom >= 8, "Margin below Section 3 must be >= 8px");
+            Assert.True(item5.Top - headerSection3.Bottom >= 8, "Margin below Section 3 must be >= 8px");
         });
     }
 

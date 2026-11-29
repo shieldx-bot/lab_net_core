@@ -91,6 +91,7 @@ public sealed class DemoAuthGateway : IAuthGateway
 
         // ----- Tài khoản demo (mật khẩu băm BCrypt như hệ thống thật) -----
         Seed("admin@epu.edu.vn", "Admin@2024", "Quản trị viên hệ thống", UserRole.Admin, null, "CB000000", "GS.TS");
+        Seed("admin", "123456", "Quản trị viên hệ thống", UserRole.Admin, null, "CB000001", "GS.TS");
         Seed("namnv@epu.edu.vn", "Epu@2024", "PGS.TS. Nguyễn Văn A", UserRole.Lecturer,
             cntt.DepartmentId, "CB201201", "PGS.TS");
     }

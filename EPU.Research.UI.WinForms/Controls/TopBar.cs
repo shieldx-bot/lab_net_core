@@ -167,22 +167,25 @@ public record NavItem(string Section, string Label, IconId Icon, bool Active = f
 /// </summary>
 public class SideNav : EpuPanel
 {
-    public static readonly NavItem[] Items =
+    // Chỉ số mục cố định — HomeForm ánh xạ sang NavView
+    public const int IdxDashboard = 0, IdxSearch = 1, IdxRanking = 2, IdxReports = 3, IdxEditor = 4, IdxUsers = 5;
+
+    private static readonly NavItem[] AllItems =
     {
         new("KHÁM PHÁ & TRA CỨU", "Trang chủ & Khám phá",       IconId.Home, true),
         new("", "Tra cứu NCKH chuyên sâu",                       IconId.Search),
         new("", "Bảng xếp hạng MCDA",                            IconId.Chart),
         new("", "Báo cáo & Thống kê",                            IconId.Chart),
-        new("TÁC VỤ GIẢNG VIÊN & SV", "Bài viết của tôi",        IconId.Doc),
-        new("", "Thêm bài báo (Smart DOI)",                      IconId.Plus),
-        new("", "Đề tài & Dự án NCKH",                           IconId.Flask),
-        new("", "Sở hữu trí tuệ & Sáng chế",                     IconId.Bulb),
-        new("", "Cổng kết nối GV & SV",                          IconId.Link),
-        new("", "Giờ chuẩn NCKH & Thưởng",                       IconId.Clock),
-        new("QUẢN TRỊ & THẨM ĐỊNH", "Thẩm định bài nộp",         IconId.FactCheck),
-        new("", "Cấu hình thuật toán MCDA",                      IconId.Tune),
-        new("", "Quản lý người dùng",                            IconId.Group)
+        new("TÁC VỤ GIẢNG VIÊN & SV", "Thêm bài báo (Smart DOI)", IconId.Plus),
+        new("QUẢN TRỊ", "Quản lý người dùng",                    IconId.Group)
     };
+
+    /// <summary>Các mục đang hiển thị (mục Quản lý người dùng chỉ dành cho Admin/Quản lý KH).</summary>
+    public static NavItem[] Items { get; private set; } = AllItems.ToArray();
+
+    /// <summary>Dựng lại menu theo quyền của người đăng nhập — gọi trước khi tạo SideNav.</summary>
+    public static void ConfigureForRole(bool canManageUsers) =>
+        Items = (canManageUsers ? AllItems : AllItems[..IdxUsers]).ToArray();
 
     public int Selected { get; private set; }
     private int _hover = -1;
